@@ -8,12 +8,19 @@ export type HermStage = {
 export const hermStages: HermStage[] = [
   { id: 'pawn', name: 'Pawn', minLevel: 1, blurb: 'Tiny, hopeful, one square at a time.' },
   { id: 'squire', name: 'Squire', minLevel: 5, blurb: 'Carries the banner and a lot of opinions.' },
-  { id: 'knight', name: 'Knight', minLevel: 10, blurb: 'Jumps over problems. Mostly on purpose.' },
-  { id: 'champion', name: 'Champion', minLevel: 20, blurb: 'Armor shiny, confidence shinier.' },
-  { id: 'sovereign', name: 'Sovereign', minLevel: 35, blurb: 'Promotion achieved. Still loves snacks.' },
+  { id: 'knight', name: 'Knight', minLevel: 12, blurb: 'Jumps over problems. Mostly on purpose.' },
+  { id: 'champion', name: 'Champion', minLevel: 25, blurb: 'Armor shiny, confidence shinier.' },
+  { id: 'sovereign', name: 'Sovereign', minLevel: 45, blurb: 'Promotion nearly achieved. Still loves snacks.' },
 ];
 
-export function hermStageForLevel(level: number): HermStage {
+export const hermesBadge = {
+  id: 'hermes',
+  name: 'Hermes',
+  blurb: 'Promotion achieved. No more levels, only glory.',
+} as const;
+
+export function hermStageForLevel(level: number | null): HermStage {
+  if (level === null) return hermStages[hermStages.length - 1];
   let current = hermStages[0];
   for (const s of hermStages) {
     if (level >= s.minLevel) current = s;
@@ -39,6 +46,9 @@ const lines = {
   ],
   levelUp: [
     'I feel different... am I glowing? I am glowing!',
+  ],
+  hermes: [
+    'Level 75! I got the badge! Promotion achieved, and I did not even cry. Much.',
   ],
 } as const;
 

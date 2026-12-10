@@ -13,15 +13,16 @@ Short for Hermes. A small pawn from the Realm of Sixty-Four who dreams of promot
 | Stage | From level | Vibe |
 |---|---|---|
 | Pawn | 1 | Tiny and hopeful |
-| Squire | 5 | Carries the banner |
-| Knight | 10 | Leaps over problems |
-| Champion | 20 | Shiny armor, shinier confidence |
-| Sovereign | 35 | Promotion achieved |
+| Squire | 5 | Gold plume, carries the banner |
+| Knight | 12 | Leaps over problems |
+| Champion | 25 | Shiny armor, shinier confidence |
+| Sovereign | 45 | Promotion nearly achieved |
+| Hermes badge | 75 | Promotion achieved. Levels end, XP keeps counting |
 
 Stages are defined in src/content/herm.ts. Each stage needs idle, happy, sad, and celebrate poses.
 
 ## Visual direction
-Warm RPG fantasy, kept inside the chess world: embers, parchment, wood, brass. Rounded shapes, big expressive eyes, readable at small sizes. No ghosts, no gloom.
+See docs/ART_STYLE.md.
 
 ## Later
 Customization: capes, helmets, banners, and plume colors.
