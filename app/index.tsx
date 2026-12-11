@@ -1,6 +1,7 @@
-import { Text, View, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
 import { colors } from '@/theme/colors';
-import { hermStageForLevel, hermLine } from '@/content/herm';
+import { hermLine, hermStageForLevel } from '@/content/herm';
 
 export default function Home() {
   const level = 1;
@@ -14,23 +15,21 @@ export default function Home() {
       <Text style={styles.caption}>
         Herm the {stage.name} - level {level}
       </Text>
+      <Link href="/play" asChild>
+        <Pressable style={styles.button}>
+          <Text style={styles.buttonText}>Play a test game</Text>
+        </Pressable>
+      </Link>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    gap: 16,
-  },
+  screen: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
   title: { color: colors.amber, fontSize: 40, fontWeight: '800' },
   bubble: {
     backgroundColor: colors.surface,
-    borderColor: colors.ember,
+    borderColor: colors.violet,
     borderWidth: 2,
     borderRadius: 18,
     padding: 16,
@@ -38,4 +37,13 @@ const styles = StyleSheet.create({
   },
   bubbleText: { color: colors.parchment, fontSize: 18 },
   caption: { color: colors.muted, fontSize: 14 },
+  button: {
+    backgroundColor: colors.success,
+    borderBottomColor: '#3C964A',
+    borderBottomWidth: 5,
+    paddingVertical: 14,
+    paddingHorizontal: 28,
+    borderRadius: 16,
+  },
+  buttonText: { color: 'white', fontSize: 18, fontWeight: '800' },
 });

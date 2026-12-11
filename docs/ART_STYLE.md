@@ -20,8 +20,8 @@ Deep purple #160D30, surface purple #36216A, violet #7C4DFF, lavender #B79CFF, t
 - Pieces are chunky, rounded, flat shapes with a soft ground shadow and one small highlight
 - Light set: pale lavender fill #E4DEFC, one lower shade tone #BAB0E8
 - Dark set: dark grey fill #545064 with a lighter grey-lavender outline #9E9AB4
-- Piece family: pawn with round head and collar, rook with crenellated crown and oval opening, bishop as a rounded drop with a diagonal notch, knight as a stylized horse head, queen with a spiked crown bowl, king with a heart-shaped bowl and a cross
-- Piece source of truth: src/assets/pieces/pieceData.ts
+- Piece family: pawn with round head and collar, rook with crenellated crown and oval opening, bishop as a rounded drop with a diagonal notch, knight as a horse head in profile with ear, mane highlight, eye and nostril, queen with a spiked crown and ball tips, king with a wide flat crown, a band, and a cross on top
+- Piece source of truth: src/assets/pieces/pieceData.ts. Run npm run export:svgs to regenerate the SVG files.
 
 ## Herm
 Herm is an original character. Big egg-shaped dark indigo helmet head with a side panel line and a small knight-ear crest, cream face opening with one big round eye, a wavy violet-to-magenta flame plume, slim dark purple body, tiny hands, chunky violet feet, a scalloped flame collar and a small flame tail. See docs/HERM.md.
