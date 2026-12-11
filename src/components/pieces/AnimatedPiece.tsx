@@ -9,7 +9,6 @@ import Animated, {
   withDelay,
   withRepeat,
   withSequence,
-  withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -76,6 +75,7 @@ export function AnimatedPiece({ type, color, size, state = 'idle', onExploded }:
     op.value = 1;
     boom.value = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const out = Easing.out(Easing.quad);
     const shake = (amp: number, reps: number) =>
       withRepeat(
         withSequence(
@@ -95,22 +95,24 @@ export function AnimatedPiece({ type, color, size, state = 'idle', onExploded }:
         sx.value = withDelay(480, withTiming(1.4, { duration: 200 }));
         sy.value = withDelay(480, withTiming(1.4, { duration: 200 }));
         op.value = withDelay(480, withTiming(0, { duration: 200 }));
-        boom.value = withDelay(480, withTiming(1, { duration: 500, easing: Easing.out(Easing.quad) }));
+        boom.value = withDelay(480, withTiming(1, { duration: 500, easing: out }));
       }
       timer = setTimeout(() => onExploded?.(), reduce ? 200 : 1000);
     } else if (reduce) {
       if (state === 'lift') ty.value = -size * 0.05;
     } else if (state === 'idle') {
-      sy.value = withRepeat(withTiming(1.03, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true);
-      sx.value = withRepeat(withTiming(0.985, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true);
+      sy.value = withRepeat(withTiming(1.02, { duration: 1800, easing: Easing.inOut(Easing.sin) }), -1, true);
     } else if (state === 'lift') {
-      ty.value = withSpring(-size * 0.1);
-      sx.value = withSpring(1.12);
-      sy.value = withSpring(1.12);
-      rot.value = withRepeat(withSequence(withTiming(-3, { duration: 160 }), withTiming(3, { duration: 160 })), -1, true);
+      ty.value = withTiming(-size * 0.08, { duration: 90, easing: out });
+      sx.value = withTiming(1.06, { duration: 90, easing: out });
+      sy.value = withTiming(1.06, { duration: 90, easing: out });
     } else if (state === 'landed') {
-      sy.value = withSequence(withTiming(0.82, { duration: 70 }), withSpring(1, { damping: 6 }));
-      sx.value = withSequence(withTiming(1.14, { duration: 70 }), withSpring(1, { damping: 6 }));
+      ty.value = withSequence(
+        withTiming(size * 0.025, { duration: 50, easing: out }),
+        withTiming(0, { duration: 90, easing: out }),
+      );
+      sy.value = withSequence(withTiming(0.95, { duration: 50, easing: out }), withTiming(1, { duration: 90, easing: out }));
+      sx.value = withSequence(withTiming(1.03, { duration: 50, easing: out }), withTiming(1, { duration: 90, easing: out }));
     } else if (state === 'check') {
       tx.value = shake(size * 0.03, -1);
       rot.value = shake(2, -1);

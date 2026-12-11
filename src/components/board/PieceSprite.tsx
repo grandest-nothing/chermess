@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { AnimatedPiece, type PieceState } from '@/components/pieces/AnimatedPiece';
 import type { PieceInst } from '@/lib/useChessGame';
 
@@ -12,13 +12,16 @@ type Props = {
   onExploded?: (id: string) => void;
 };
 
+const SLIDE_MS = 190;
+
 export function PieceSprite({ piece, x, y, size, state, onExploded }: Props) {
   const px = useSharedValue(x);
   const py = useSharedValue(y);
 
   useEffect(() => {
-    px.value = withSpring(x, { damping: 16, stiffness: 200 });
-    py.value = withSpring(y, { damping: 16, stiffness: 200 });
+    const cfg = { duration: SLIDE_MS, easing: Easing.out(Easing.cubic) };
+    px.value = withTiming(x, cfg);
+    py.value = withTiming(y, cfg);
   }, [x, y]);
 
   const moveStyle = useAnimatedStyle(() => ({
