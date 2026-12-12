@@ -10,8 +10,13 @@ export default function RootLayout() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },
+          animation: 'fade',
         }}
-      />
+      >
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="play" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="puzzle" options={{ animation: 'slide_from_bottom' }} />
+      </Stack>
     </>
   );
 }
