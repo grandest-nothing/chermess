@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Board } from '@/components/board/Board';
 import { useChessGame, type GameStatus } from '@/lib/useChessGame';
+import { isSoundEnabled, setSoundEnabled } from '@/lib/sound';
 import { colors } from '@/theme/colors';
 
 function hermSays(status: GameStatus, turn: 'w' | 'b'): string {
@@ -21,6 +23,11 @@ function hermSays(status: GameStatus, turn: 'w' | 'b'): string {
 
 export default function Play() {
   const game = useChessGame();
+  const [sound, setSound] = useState(isSoundEnabled());
+  const toggleSound = () => {
+    setSoundEnabled(!sound);
+    setSound(!sound);
+  };
   return (
     <View style={styles.screen}>
       <View style={styles.bubble}>
@@ -32,6 +39,9 @@ export default function Play() {
       <View style={styles.row}>
         <Pressable style={[styles.button, styles.secondary]} onPress={() => router.back()}>
           <Text style={styles.buttonText}>Back</Text>
+        </Pressable>
+        <Pressable style={[styles.button, styles.secondary]} onPress={toggleSound}>
+          <Text style={styles.buttonText}>{sound ? 'Sound on' : 'Sound off'}</Text>
         </Pressable>
         <Pressable style={[styles.button, styles.primary]} onPress={game.reset}>
           <Text style={styles.buttonText}>New game</Text>

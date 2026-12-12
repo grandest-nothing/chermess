@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Chess, type Move, type Square } from 'chess.js';
 import type { PieceColor, PieceType } from '@/assets/pieces/pieceData';
+import { playSound } from '@/lib/sound';
 
 export type PieceInst = { id: string; type: PieceType; color: PieceColor; square: Square };
 export type GameStatus = 'playing' | 'check' | 'checkmate' | 'stalemate' | 'draw';
@@ -52,6 +53,7 @@ export function useChessGame(startFen?: string) {
       }
       if (!move) return false;
       const m = move;
+      playSound(m.captured ? 'capture' : 'place', 170);
       setState((prev) => {
         const pieces = prev.pieces.map((p) => ({ ...p }));
         const mover = pieces.find((p) => p.square === m.from);
@@ -101,6 +103,7 @@ export function useChessGame(startFen?: string) {
       }
       const piece = state.pieces.find((p) => p.square === sq);
       if (piece && piece.color === game.turn()) {
+        if (state.selected !== sq) playSound('lift');
         setState((s) => ({ ...s, selected: s.selected === sq ? null : sq }));
       } else {
         setState((s) => ({ ...s, selected: null }));
