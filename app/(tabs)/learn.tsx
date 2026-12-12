@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
@@ -14,16 +14,18 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CheckIcon, CrownIcon, LockIcon, PlayIcon } from '@/components/nav/icons';
 import { Page } from '@/components/ui/Page';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Reveal } from '@/components/ui/Reveal';
-import { demo } from '@/content/demo';
 import { section1Units, sectionNames } from '@/content/sections';
+import { firstOpenNode, isDone, lessonsDone, nodeInfo, unitUnlocked, type NodeInfo } from '@/lib/progress';
 import { colors } from '@/theme/colors';
 import { ui } from '@/theme/ui';
 
 const ROW = 96;
-type Status = 'done' | 'current' | 'locked';
+const UNIT_BLOCK = ROW * 10 + 100;
 
-function Node({ x, y, test, status }: { x: number; y: number; test: boolean; status: Status }) {
+function Node({ x, y, test, info }: { x: number; y: number; test: boolean; info: NodeInfo }) {
+  const { status, tag } = info;
   const size = test ? 80 : 68;
   const pulse = useSharedValue(0);
   const bob = useSharedValue(0);
@@ -34,7 +36,7 @@ function Node({ x, y, test, status }: { x: number; y: number; test: boolean; sta
     bob.value = withRepeat(withTiming(1, { duration: 700 }), -1, true);
   }, [status, pulse, bob]);
   const ring = useAnimatedStyle(() => ({ opacity: 0.6 * (1 - pulse.value), transform: [{ scale: 1 + 0.4 * pulse.value }] }));
-  const tag = useAnimatedStyle(() => ({ transform: [{ translateY: -6 * bob.value }] }));
+  const tagAnim = useAnimatedStyle(() => ({ transform: [{ translateY: -6 * bob.value }] }));
   const body = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
 
   const bg = status === 'done' ? colors.success : status === 'current' ? colors.amber : colors.surface;
@@ -60,26 +62,23 @@ function Node({ x, y, test, status }: { x: number; y: number; test: boolean; sta
       {status === 'current' ? (
         <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: size / 2, borderWidth: 4, borderColor: colors.amber }, ring]} />
       ) : null}
-      {status === 'current' ? (
-        <Animated.View style={[s.tag, tag]}>
-          <Text style={s.tagText}>START</Text>
+      {tag ? (
+        <Animated.View style={[s.tagWrap, { left: (size - 100) / 2 }, tagAnim]}>
+          <View style={s.tag}>
+            <Text style={s.tagText}>{tag}</Text>
+          </View>
         </Animated.View>
       ) : null}
       <Animated.View style={[{ flex: 1 }, body]}>
-        <Pressable_ onPress={onPress} style={[s.node, { borderRadius: size / 2, backgroundColor: bg, borderBottomColor: edge }]}>
+        <PressableScale
+          onPress={onPress}
+          scaleTo={0.92}
+          style={[s.node, { flex: 1, borderRadius: size / 2, backgroundColor: bg, borderBottomColor: edge }]}
+        >
           <Icon size={test ? 36 : 30} color={fg} />
-        </Pressable_>
+        </PressableScale>
       </Animated.View>
     </View>
-  );
-}
-
-import { PressableScale } from '@/components/ui/PressableScale';
-function Pressable_({ onPress, style, children }: { onPress: () => void; style: object; children: React.ReactNode }) {
-  return (
-    <PressableScale onPress={onPress} scaleTo={0.92} style={[{ flex: 1 }, style]}>
-      {children}
-    </PressableScale>
   );
 }
 
@@ -96,34 +95,42 @@ function pathD(pts: { x: number; y: number }[]) {
 
 function Unit({ unit, width }: { unit: number; width: number }) {
   const amp = Math.min(70, width * 0.2);
+  const first = unit * 10;
   const pts = Array.from({ length: 10 }, (_, i) => ({
-    x: width / 2 + Math.sin((unit * 10 + i) * 0.85) * amp,
+    x: width / 2 + Math.sin((first + i) * 0.85) * amp,
     y: ROW / 2 + i * ROW,
   }));
-  const first = unit * 10;
-  const doneCount = Math.max(0, Math.min(10, demo.currentNode - first + 1));
+  let lead = 0;
+  while (lead < 10 && isDone(first + lead)) lead++;
+  const unlocked = unitUnlocked(unit);
+  const note = !unlocked
+    ? `Locked. Pass the Unit ${unit} test to open it.`
+    : !isDone(first + 9) && !lessonsDone(unit)
+      ? 'Know this already? Pass the unit test to skip ahead.'
+      : null;
   return (
     <View>
       <View style={[ui.card, s.unitHead]}>
         <Text style={ui.eyebrow}>UNIT {unit + 1}</Text>
         <Text style={ui.h2}>{section1Units[unit]}</Text>
+        {note ? <Text style={ui.muted}>{note}</Text> : null}
       </View>
       <View style={{ width, height: ROW * 10, marginTop: 8 }}>
         <Svg width={width} height={ROW * 10} style={StyleSheet.absoluteFill}>
           <Path d={pathD(pts)} stroke={colors.surface} strokeWidth={8} strokeLinecap="round" strokeDasharray="2 14" fill="none" />
-          {doneCount > 1 ? (
-            <Path d={pathD(pts.slice(0, doneCount))} stroke={colors.success} strokeWidth={8} strokeLinecap="round" strokeDasharray="2 14" fill="none" />
+          {lead > 0 ? (
+            <Path d={pathD(pts.slice(0, Math.min(10, lead + 1)))} stroke={colors.success} strokeWidth={8} strokeLinecap="round" strokeDasharray="2 14" fill="none" />
           ) : null}
         </Svg>
-        {pts.map((p, i) => {
-          const g = first + i;
-          const status: Status = g < demo.currentNode ? 'done' : g === demo.currentNode ? 'current' : 'locked';
-          return <Node key={i} x={p.x} y={p.y} test={i === 9} status={status} />;
-        })}
+        {pts.map((p, i) => (
+          <Node key={i} x={p.x} y={p.y} test={i === 9} info={nodeInfo(first + i)} />
+        ))}
       </View>
     </View>
   );
 }
+
+const UNITS = Array.from({ length: 10 }, (_, i) => i);
 
 export default function Learn() {
   const { width } = useWindowDimensions();
@@ -131,10 +138,10 @@ export default function Learn() {
   const w = Math.min(width - 32, 520);
   const scrollY = useSharedValue(0);
   const ref = useAnimatedRef<Animated.ScrollView>();
-  const [units] = useState(() => Array.from({ length: 10 }, (_, i) => i));
 
   useEffect(() => {
-    const y = Math.max(0, 80 + ROW * demo.currentNode - 220);
+    const g = firstOpenNode();
+    const y = Math.max(0, Math.floor(g / 10) * UNIT_BLOCK + 90 + (g % 10) * ROW - 220);
     const t = setTimeout(() => ref.current?.scrollTo({ y, animated: true }), 450);
     return () => clearTimeout(t);
   }, [ref]);
@@ -150,7 +157,7 @@ export default function Learn() {
 
   return (
     <Page scrollY={scrollY} scrollRef={ref} header={header} topExtra={52}>
-      {units.map((u) => (
+      {UNITS.map((u) => (
         <Reveal key={u} index={u === 0 ? 0 : 1} style={{ alignItems: 'center' }}>
           <Unit unit={u} width={w} />
         </Reveal>
@@ -163,15 +170,7 @@ const s = StyleSheet.create({
   header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 20, paddingBottom: 10 },
   unitHead: { gap: 2 },
   node: { alignItems: 'center', justifyContent: 'center', borderBottomWidth: 6 },
-  tag: {
-    position: 'absolute',
-    top: -34,
-    alignSelf: 'center',
-    backgroundColor: colors.parchment,
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    zIndex: 2,
-  },
+  tagWrap: { position: 'absolute', top: -36, width: 100, alignItems: 'center', zIndex: 2 },
+  tag: { backgroundColor: colors.parchment, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 10 },
   tagText: { color: colors.ink, fontWeight: '800', fontSize: 12 },
 });

@@ -6,7 +6,8 @@ export const demo = {
   streak: 7,
   goalDone: 2,
   goalTotal: 3,
-  currentNode: 3,
+  // Completed node indexes, 0-based. Each unit is 10 nodes: 9 lessons then its test.
+  completed: [0, 1, 2],
   solvedWeekdays: [true, true, false, true, true, true, false],
 };
 

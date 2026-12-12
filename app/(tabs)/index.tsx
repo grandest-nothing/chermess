@@ -10,13 +10,14 @@ import { Reveal } from '@/components/ui/Reveal';
 import { demo } from '@/content/demo';
 import { hermLine, hermStageForLevel } from '@/content/herm';
 import { section1Units } from '@/content/sections';
+import { firstOpenNode } from '@/lib/progress';
 import { colors } from '@/theme/colors';
 import { ui } from '@/theme/ui';
 
 export default function Home() {
   const stage = hermStageForLevel(demo.level);
   const [line] = useState(() => hermLine('welcome'));
-  const unit = Math.floor(demo.currentNode / 10);
+  const unit = Math.floor(firstOpenNode() / 10);
   return (
     <Page>
       <Reveal index={0} style={s.top}>
