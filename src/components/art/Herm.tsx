@@ -1,4 +1,5 @@
 import { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
+import { LOGO_PATH } from '@/assets/logo';
 
 // Four tones of one violet hue so the artwork stays monochrome on the deep purple background.
 export const T = { d: '#1F1240', m: '#2B1A57', l: '#3A2573', x: '#4C3590' } as const;
@@ -7,28 +8,22 @@ type XY = [number, number];
 type At = { x?: number; y?: number; s?: number };
 const at = ({ x = 0, y = 0, s = 1 }: At) => `translate(${x} ${y}) scale(${s})`;
 
-// Herm in local coordinates: about 100 wide and 133 tall, plume starts near y = -6.
-export function Herm({ lh = [22, 104], rh = [78, 104], ...p }: At & { lh?: XY; rh?: XY }) {
+// Herm is built from the logo helmet mark so he always matches the brand.
+// Local size: about 109 wide and 124 tall.
+export function Herm({ lh = [4, 96], rh = [105, 96], ...p }: At & { lh?: XY; rh?: XY }) {
   return (
     <G transform={at(p)}>
-      <Path d="M68 106 C82 108 90 100 88 88 C98 98 96 114 76 120 Z" fill={T.l} />
-      <Rect x={30} y={116} width={18} height={10} rx={5} fill={T.l} />
-      <Rect x={52} y={116} width={18} height={10} rx={5} fill={T.l} />
-      <Path d="M30 98 C30 86 38 80 50 80 C62 80 70 86 70 98 L68 118 L32 118 Z" fill={T.m} />
-      <Line x1={33} y1={92} x2={lh[0]} y2={lh[1]} stroke={T.m} strokeWidth={7} strokeLinecap="round" />
-      <Line x1={67} y1={92} x2={rh[0]} y2={rh[1]} stroke={T.m} strokeWidth={7} strokeLinecap="round" />
-      <Circle cx={lh[0]} cy={lh[1]} r={5.5} fill={T.l} />
-      <Circle cx={rh[0]} cy={rh[1]} r={5.5} fill={T.l} />
-      <Path d="M40 20 C34 10 44 6 41 -6 C52 0 58 8 54 14 C60 6 68 10 64 22 Z" fill={T.l} />
-      <Path d="M24 30 L16 14 L34 22 Z" fill={T.m} />
-      <Ellipse cx={50} cy={52} rx={33} ry={36} fill={T.m} />
-      <Path d="M30 30 C24 46 24 62 28 76" stroke={T.d} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      <Ellipse cx={55} cy={56} rx={21} ry={23} fill={T.l} />
-      <Circle cx={58} cy={56} r={10} fill={T.d} />
-      <Circle cx={61} cy={52} r={3.5} fill={T.x} />
-      {[36, 43, 50, 57, 64].map((cx) => (
-        <Circle key={cx} cx={cx} cy={89} r={6} fill={T.l} />
-      ))}
+      <Path d="M84 104 C100 106 112 98 110 84 C122 96 118 116 94 122 Z" fill={T.l} />
+      <Rect x={34} y={108} width={19} height={14} rx={7} fill={T.l} />
+      <Rect x={57} y={108} width={19} height={14} rx={7} fill={T.l} />
+      <Line x1={20} y1={86} x2={lh[0]} y2={lh[1]} stroke={T.m} strokeWidth={8} strokeLinecap="round" />
+      <Line x1={89} y1={86} x2={rh[0]} y2={rh[1]} stroke={T.m} strokeWidth={8} strokeLinecap="round" />
+      <Circle cx={lh[0]} cy={lh[1]} r={7} fill={T.l} />
+      <Circle cx={rh[0]} cy={rh[1]} r={7} fill={T.l} />
+      <G transform="scale(0.16) translate(-16 -48)">
+        <Path d={LOGO_PATH} fill={T.d} fillRule="evenodd" transform="translate(14 18)" />
+        <Path d={LOGO_PATH} fill={T.l} fillRule="evenodd" />
+      </G>
     </G>
   );
 }
