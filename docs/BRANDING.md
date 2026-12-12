@@ -3,9 +3,12 @@
 ## Logo
 A knight-horse head over a helmet-and-flame mark, in two flat tones on a rounded square.
 
-- Background: #2F275A
-- Mark: #7C74BD
+- Background: #2F2659
+- Mark: #7A72BC
+- Corner radius: about 27 percent of the width
 - In code: src/assets/logo.ts (vector path) and src/components/brand/Logo.tsx. Use `<Logo size={150} />`, or `<Logo background={false} />` for the mark alone.
+
+The supplied SVG wraps a raster image, so the vector in src/assets/logo.ts was traced from its transparency mask to get a true, scalable shape.
 
 ## App icon files
 The image files are binary, so they are added by hand to assets/images:
@@ -27,13 +30,13 @@ Then wire them in app.json:
       "package": "com.chermess.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#2F275A"
+        "backgroundColor": "#2F2659"
       }
     },
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/images/favicon.png" },
     "plugins": [
       "expo-router",
-      ["expo-splash-screen", { "image": "./assets/images/splash-icon.png", "backgroundColor": "#2F275A", "imageWidth": 200 }]
+      ["expo-splash-screen", { "image": "./assets/images/splash-icon.png", "backgroundColor": "#2F2659", "imageWidth": 200 }]
     ]
   }
 }
