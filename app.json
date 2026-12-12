@@ -6,9 +6,17 @@
     "scheme": "chermess",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#2F2659",
+    "icon": "./assets/images/icon.png",
     "plugins": ["expo-router"],
-    "web": { "bundler": "metro", "output": "single" },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/images/favicon.png" },
     "ios": { "supportsTablet": true, "bundleIdentifier": "com.chermess.app" },
-    "android": { "package": "com.chermess.app" }
+    "android": {
+      "package": "com.chermess.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#2F2659"
+      }
+    }
   }
 }
