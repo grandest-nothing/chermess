@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
+import { LayoutChangeEvent, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
-import { TAB_BAR_HEIGHT, motion } from '@/theme/motion';
+import { TAB_BAR_HEIGHT, TAB_FLOAT, motion } from '@/theme/motion';
 import { LearnIcon, PodiumIcon, PuzzleIcon, RookIcon } from './icons';
 
 type IconType = (p: { size?: number; color: string }) => React.JSX.Element;
@@ -29,17 +29,17 @@ function Item({ tab, focused }: { tab: (typeof TABS)[number]; focused: boolean }
   useEffect(() => {
     p.value = withTiming(focused ? 1 : 0, motion.quick);
   }, [focused, p]);
-  const icon = useAnimatedStyle(() => ({
-    transform: [{ translateY: -3 * p.value }, { scale: (1 + 0.1 * p.value) * press.value }],
+  const inner = useAnimatedStyle(() => ({
+    opacity: 0.42 + 0.58 * p.value,
+    transform: [{ translateY: -2 * p.value }, { scale: (1 + 0.08 * p.value) * press.value }],
   }));
-  const label = useAnimatedStyle(() => ({ opacity: 0.55 + 0.45 * p.value }));
-  const color = focused ? colors.amber : colors.muted;
+  const color = focused ? colors.amber : colors.lavender;
   return (
     <Pressable
       style={styles.item}
       onPress={() => router.navigate(tab.href as never)}
       onPressIn={() => {
-        press.value = withTiming(0.88, { duration: 80 });
+        press.value = withTiming(0.9, { duration: 80 });
       }}
       onPressOut={() => {
         press.value = withTiming(1, { duration: 140 });
@@ -47,15 +47,18 @@ function Item({ tab, focused }: { tab: (typeof TABS)[number]; focused: boolean }
       role="tab"
       accessibilityLabel={tab.label}
     >
-      <Animated.View style={icon} pointerEvents="none">
+      <Animated.View style={[styles.inner, inner]} pointerEvents="none">
         <tab.Icon color={color} />
+        <Animated.Text style={[styles.label, { color }]}>{tab.label}</Animated.Text>
       </Animated.View>
-      <Animated.Text style={[styles.label, { color }, label]} pointerEvents="none">
-        {tab.label}
-      </Animated.Text>
     </Pressable>
   );
 }
+
+const glass: object =
+  Platform.OS === 'web'
+    ? { backdropFilter: 'blur(22px) saturate(170%)', WebkitBackdropFilter: 'blur(22px) saturate(170%)' }
+    : {};
 
 export function TabBar() {
   const insets = useSafeAreaInsets();
@@ -77,35 +80,46 @@ export function TabBar() {
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
   return (
-    <View style={[styles.bar, { paddingBottom: insets.bottom, height: TAB_BAR_HEIGHT + insets.bottom }]}>
-      <View style={styles.row} onLayout={onLayout}>
-        {width > 0 ? <Animated.View style={[styles.pill, { width: itemW - 16 }, pill]} pointerEvents="none" /> : null}
-        {TABS.map((tab, i) => (
-          <Item key={tab.href} tab={tab} focused={index === i} />
-        ))}
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + TAB_FLOAT }]}>
+      <View style={[styles.bar, glass, Platform.OS !== 'web' && { backgroundColor: 'rgba(30,18,64,0.82)' }]}>
+        <View style={styles.shine} pointerEvents="none" />
+        <View style={styles.row} onLayout={onLayout}>
+          {width > 0 ? <Animated.View style={[styles.pill, { width: itemW - 12 }, pill]} pointerEvents="none" /> : null}
+          {TABS.map((tab, i) => (
+            <Item key={tab.href} tab={tab} focused={index === i} />
+          ))}
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingHorizontal: 16, zIndex: 100 },
   bar: {
-    backgroundColor: '#1E1240',
-    borderTopWidth: 2,
-    borderTopColor: colors.surface,
-    alignItems: 'center',
-    zIndex: 100,
+    width: '100%',
+    maxWidth: 520,
+    height: TAB_BAR_HEIGHT,
+    borderRadius: TAB_BAR_HEIGHT / 2,
+    backgroundColor: 'rgba(30,18,64,0.5)',
+    borderWidth: 1,
+    borderColor: 'rgba(183,156,255,0.22)',
+    overflow: 'hidden',
     elevation: 20,
   },
-  row: { flexDirection: 'row', width: '100%', maxWidth: 560, height: TAB_BAR_HEIGHT, alignItems: 'center' },
+  shine: { position: 'absolute', top: 0, left: 24, right: 24, height: 1, backgroundColor: 'rgba(255,255,255,0.22)' },
+  row: { flexDirection: 'row', flex: 1, alignItems: 'center' },
   pill: {
     position: 'absolute',
-    left: 8,
+    left: 6,
     top: 6,
-    height: TAB_BAR_HEIGHT - 12,
-    borderRadius: 18,
-    backgroundColor: colors.surface,
+    height: TAB_BAR_HEIGHT - 14,
+    borderRadius: (TAB_BAR_HEIGHT - 14) / 2,
+    backgroundColor: 'rgba(124,77,255,0.32)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
   },
-  item: { flex: 1, height: TAB_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 2, cursor: 'pointer' },
+  item: { flex: 1, height: TAB_BAR_HEIGHT - 2, alignItems: 'center', justifyContent: 'center', cursor: 'pointer' },
+  inner: { alignItems: 'center', justifyContent: 'center', gap: 2 },
   label: { fontSize: 11, fontWeight: '800' },
 });

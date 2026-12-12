@@ -6,7 +6,7 @@ const done = new Set(demo.completed);
 
 export const isDone = (g: number) => done.has(g);
 
-// A unit opens when the previous unit's test is passed (unit 1 is always open).
+// A unit's lessons open when the previous unit's test is passed (unit 1 is always open).
 export function unitUnlocked(unit: number): boolean {
   return unit === 0 || isDone(unit * 10 - 1);
 }
@@ -16,14 +16,14 @@ export function lessonsDone(unit: number): boolean {
   return true;
 }
 
-// Lessons open one after another. The unit test is open as soon as the unit is,
-// so a player who already knows the material can test out and jump ahead.
+// Lessons open one after another. Every unit test is open from the start, so a confident
+// player can test out of one unit or several in a row and jump ahead.
 export function nodeInfo(g: number): NodeInfo {
   if (isDone(g)) return { status: 'done' };
   const unit = Math.floor(g / 10);
   const i = g % 10;
-  if (!unitUnlocked(unit)) return { status: 'locked' };
   if (i === 9) return { status: 'current', tag: lessonsDone(unit) ? 'TEST' : 'TEST OUT' };
+  if (!unitUnlocked(unit)) return { status: 'locked' };
   if (i === 0 || isDone(g - 1)) return { status: 'current', tag: 'START' };
   return { status: 'locked' };
 }

@@ -3,8 +3,8 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import Animated, {
-  interpolate,
   useAnimatedRef,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -15,16 +15,20 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UnitArt } from '@/components/art/UnitArt';
 import { CheckIcon, CrownIcon, LockIcon, PlayIcon } from '@/components/nav/icons';
-import { Page } from '@/components/ui/Page';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Reveal } from '@/components/ui/Reveal';
+import { TopGlass } from '@/components/ui/TopGlass';
 import { section1Units, sectionNames } from '@/content/sections';
 import { firstOpenNode, isDone, lessonsDone, nodeInfo, unitUnlocked, type NodeInfo } from '@/lib/progress';
 import { colors } from '@/theme/colors';
+import { TAB_BAR_HEIGHT, TAB_FLOAT } from '@/theme/motion';
 import { ui } from '@/theme/ui';
 
 const ROW = 96;
-const UNIT_BLOCK = ROW * 10 + 100;
+const HEAD = 88;
+const GAP = 16;
+const PATH_H = ROW * 10;
+const BLOCK = HEAD + 8 + PATH_H + GAP;
 
 function Node({ x, y, test, info }: { x: number; y: number; test: boolean; info: NodeInfo }) {
   const { status, tag } = info;
@@ -95,7 +99,7 @@ function pathD(pts: { x: number; y: number }[]) {
   return d;
 }
 
-function Unit({ unit, width, scrollY }: { unit: number; width: number; scrollY: SharedValue<number> }) {
+function UnitBody({ unit, width, offset, scrollY }: { unit: number; width: number; offset: number; scrollY: SharedValue<number> }) {
   const amp = Math.min(70, width * 0.2);
   const first = unit * 10;
   const pts = Array.from({ length: 10 }, (_, i) => ({
@@ -104,22 +108,12 @@ function Unit({ unit, width, scrollY }: { unit: number; width: number; scrollY: 
   }));
   let lead = 0;
   while (lead < 10 && isDone(first + lead)) lead++;
-  const unlocked = unitUnlocked(unit);
-  const note = !unlocked
-    ? `Locked. Pass the Unit ${unit} test to open it.`
-    : !isDone(first + 9) && !lessonsDone(unit)
-      ? 'Know this already? Pass the unit test to skip ahead.'
-      : null;
   return (
-    <View>
-      <View style={[ui.card, s.unitHead]}>
-        <Text style={ui.eyebrow}>UNIT {unit + 1}</Text>
-        <Text style={ui.h2}>{section1Units[unit]}</Text>
-        {note ? <Text style={ui.muted}>{note}</Text> : null}
-      </View>
-      <View style={{ width, height: ROW * 10, marginTop: 8 }}>
-        <UnitArt unit={unit} width={width} unitOffset={unit * UNIT_BLOCK} scrollY={scrollY} />
-        <Svg width={width} height={ROW * 10} style={StyleSheet.absoluteFill}>
+    <View style={{ width, height: BLOCK - GAP, marginBottom: GAP }}>
+      <View style={{ height: HEAD }} />
+      <View style={{ width, height: PATH_H, marginTop: 8 }}>
+        <UnitArt unit={unit} width={width} unitOffset={offset} scrollY={scrollY} />
+        <Svg width={width} height={PATH_H} style={StyleSheet.absoluteFill}>
           <Path d={pathD(pts)} stroke={colors.surface} strokeWidth={8} strokeLinecap="round" strokeDasharray="2 14" fill="none" />
           {lead > 0 ? (
             <Path d={pathD(pts.slice(0, Math.min(10, lead + 1)))} stroke={colors.success} strokeWidth={8} strokeLinecap="round" strokeDasharray="2 14" fill="none" />
@@ -133,45 +127,110 @@ function Unit({ unit, width, scrollY }: { unit: number; width: number; scrollY: 
   );
 }
 
+function UnitHeader({
+  unit,
+  width,
+  left,
+  top,
+  stickY,
+  scrollY,
+}: {
+  unit: number;
+  width: number;
+  left: number;
+  top: number;
+  stickY: number;
+  scrollY: SharedValue<number>;
+}) {
+  const a = useAnimatedStyle(() => {
+    const natural = top - scrollY.value;
+    let t = Math.max(natural, stickY);
+    if (unit < 9) t = Math.min(t, natural + BLOCK - HEAD - 10);
+    return { transform: [{ translateY: t }] };
+  });
+  const first = unit * 10;
+  const note = !unitUnlocked(unit)
+    ? `Locked. Pass the Unit ${unit} test to open it.`
+    : !isDone(first + 9) && !lessonsDone(unit)
+      ? 'Know this already? Test out to skip ahead.'
+      : null;
+  return (
+    <Animated.View style={[s.headWrap, { left, width }, a]}>
+      <View style={[ui.card, s.head]}>
+        <Text style={ui.eyebrow}>UNIT {unit + 1}</Text>
+        <Text style={ui.h2} numberOfLines={1}>{section1Units[unit]}</Text>
+        {note ? <Text style={ui.muted} numberOfLines={1}>{note}</Text> : null}
+      </View>
+    </Animated.View>
+  );
+}
+
 const UNITS = Array.from({ length: 10 }, (_, i) => i);
 
 export default function Learn() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const w = Math.min(width - 32, 520);
+  const left = (width - w) / 2;
+  const stickY = insets.top + 60;
   const scrollY = useSharedValue(0);
   const ref = useAnimatedRef<Animated.ScrollView>();
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
 
   useEffect(() => {
     const g = firstOpenNode();
-    const y = Math.max(0, Math.floor(g / 10) * UNIT_BLOCK + 90 + (g % 10) * ROW - 220);
+    const y = Math.max(0, Math.floor(g / 10) * BLOCK + HEAD + 8 + (g % 10) * ROW - 220);
     const t = setTimeout(() => ref.current?.scrollTo({ y, animated: true }), 450);
     return () => clearTimeout(t);
   }, [ref]);
 
-  const headBg = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [0, 40], [0, 1], 'clamp') }));
-  const header = (
-    <View style={[s.header, { paddingTop: insets.top + 8 }]} pointerEvents="none">
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg, borderBottomWidth: 2, borderBottomColor: colors.surface }, headBg]} />
-      <Text style={ui.eyebrow}>SECTION 1</Text>
-      <Text style={ui.h2}>{sectionNames[0]}</Text>
-    </View>
-  );
-
   return (
-    <Page scrollY={scrollY} scrollRef={ref} header={header} topExtra={52}>
-      {UNITS.map((u) => (
-        <Reveal key={u} index={u === 0 ? 0 : 1} style={{ alignItems: 'center' }}>
-          <Unit unit={u} width={w} scrollY={scrollY} />
-        </Reveal>
-      ))}
-    </Page>
+    <View style={{ flex: 1 }}>
+      <Reveal index={0} from={10} style={{ flex: 1 }}>
+        <Animated.ScrollView
+          ref={ref}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          bounces
+          alwaysBounceVertical
+          overScrollMode="always"
+          decelerationRate="normal"
+          contentContainerStyle={{
+            paddingTop: stickY,
+            paddingBottom: TAB_BAR_HEIGHT + TAB_FLOAT + insets.bottom + 60,
+            alignItems: 'center',
+          }}
+        >
+          {UNITS.map((u) => (
+            <UnitBody key={u} unit={u} width={w} offset={stickY + u * BLOCK + HEAD + 8} scrollY={scrollY} />
+          ))}
+        </Animated.ScrollView>
+      </Reveal>
+
+      <TopGlass height={stickY + 10} />
+
+      <View pointerEvents="none" style={s.overlay}>
+        {UNITS.map((u) => (
+          <UnitHeader key={u} unit={u} width={w} left={left} top={stickY + u * BLOCK} stickY={stickY} scrollY={scrollY} />
+        ))}
+      </View>
+
+      <View pointerEvents="none" style={[s.title, { top: insets.top + 8 }]}>
+        <Text style={ui.eyebrow}>SECTION 1</Text>
+        <Text style={ui.h2}>{sectionNames[0]}</Text>
+      </View>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 20, paddingBottom: 10 },
-  unitHead: { gap: 2 },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 8 },
+  title: { position: 'absolute', left: 20, right: 20, zIndex: 9 },
+  headWrap: { position: 'absolute', top: 0, height: HEAD },
+  head: { height: HEAD, justifyContent: 'center', gap: 2 },
   node: { alignItems: 'center', justifyContent: 'center', borderBottomWidth: 6 },
   tagWrap: { position: 'absolute', top: -36, width: 100, alignItems: 'center', zIndex: 2 },
   tag: { backgroundColor: colors.parchment, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 10 },

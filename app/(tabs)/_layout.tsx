@@ -6,14 +6,12 @@ import { colors } from '@/theme/colors';
 export default function TabsLayout() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ flex: 1 }}>
-        <Tabs tabBar={() => null} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
-          <Tabs.Screen name="index" />
-          <Tabs.Screen name="puzzles" />
-          <Tabs.Screen name="learn" />
-          <Tabs.Screen name="scoreboard" />
-        </Tabs>
-      </View>
+      <Tabs tabBar={() => null} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
+        <Tabs.Screen name="index" />
+        <Tabs.Screen name="puzzles" />
+        <Tabs.Screen name="learn" />
+        <Tabs.Screen name="scoreboard" />
+      </Tabs>
       <TabBar />
     </View>
   );
