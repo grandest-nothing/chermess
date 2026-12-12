@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
+import { Logo } from '@/components/brand/Logo';
 import { colors } from '@/theme/colors';
 import { hermLine, hermStageForLevel } from '@/content/herm';
 
@@ -8,6 +9,7 @@ export default function Home() {
   const stage = hermStageForLevel(level);
   return (
     <View style={styles.screen}>
+      <Logo size={150} />
       <Text style={styles.title}>Chermess</Text>
       <View style={styles.bubble}>
         <Text style={styles.bubbleText}>{hermLine('welcome')}</Text>
@@ -26,7 +28,7 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
-  title: { color: colors.amber, fontSize: 40, fontWeight: '800' },
+  title: { color: colors.amber, fontSize: 36, fontWeight: '800' },
   bubble: {
     backgroundColor: colors.surface,
     borderColor: colors.violet,

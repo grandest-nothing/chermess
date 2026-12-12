@@ -5,46 +5,52 @@ type Recipe = {
   dur: number;
   modes: Mode[];
   click: number;
+  lp: number;
+  cd: number;
   knocks: { at: number; amp: number }[];
   gain: number;
 };
 
 const RATE = 22050;
 
-// Wood knock: a few decaying resonances plus a short noise click for the contact.
+// Dry wood knock: a very short filtered-noise thock for the contact, plus a few
+// inharmonic resonances that die out almost immediately (no ringing, no bloop).
 const RECIPES: Record<SoundName, Recipe> = {
   place: {
-    dur: 0.18,
+    dur: 0.1,
     modes: [
-      { f: 210, decay: 34, gain: 0.9 },
-      { f: 470, decay: 55, gain: 0.5 },
-      { f: 930, decay: 85, gain: 0.25 },
+      { f: 320, decay: 90, gain: 0.45 },
+      { f: 780, decay: 140, gain: 0.35 },
+      { f: 1650, decay: 190, gain: 0.2 },
     ],
-    click: 0.7,
+    click: 1.0,
+    lp: 0.35,
+    cd: 380,
     knocks: [{ at: 0, amp: 1 }],
     gain: 0.85,
   },
   capture: {
-    dur: 0.26,
+    dur: 0.14,
     modes: [
-      { f: 170, decay: 26, gain: 1 },
-      { f: 380, decay: 42, gain: 0.55 },
-      { f: 820, decay: 70, gain: 0.3 },
+      { f: 260, decay: 70, gain: 0.55 },
+      { f: 620, decay: 110, gain: 0.4 },
+      { f: 1400, decay: 160, gain: 0.25 },
     ],
-    click: 0.9,
+    click: 1.1,
+    lp: 0.3,
+    cd: 300,
     knocks: [
       { at: 0, amp: 1 },
-      { at: 0.04, amp: 0.6 },
+      { at: 0.03, amp: 0.55 },
     ],
     gain: 0.95,
   },
   lift: {
-    dur: 0.07,
-    modes: [
-      { f: 640, decay: 110, gain: 0.6 },
-      { f: 1280, decay: 140, gain: 0.2 },
-    ],
-    click: 0.35,
+    dur: 0.04,
+    modes: [{ f: 900, decay: 200, gain: 0.4 }],
+    click: 0.5,
+    lp: 0.6,
+    cd: 500,
     knocks: [{ at: 0, amp: 1 }],
     gain: 0.4,
   },
@@ -65,11 +71,13 @@ export function makeWav(name: SoundName): Uint8Array {
   };
   for (const k of r.knocks) {
     const start = Math.floor(k.at * RATE);
+    let lp = 0;
     for (let i = start; i < n; i++) {
       const t = (i - start) / RATE;
       let s = 0;
       for (const m of r.modes) s += m.gain * Math.exp(-t * m.decay) * Math.sin(2 * Math.PI * m.f * t);
-      s += r.click * rand() * Math.exp(-t * 700);
+      lp += r.lp * (rand() - lp);
+      s += r.click * lp * Math.exp(-t * r.cd) * 3;
       data[i] += s * k.amp;
     }
   }
@@ -92,7 +100,7 @@ export function makeWav(name: SoundName): Uint8Array {
   view.setUint16(34, 16, true);
   writeString(view, 36, 'data');
   view.setUint32(40, n * 2, true);
-  const attack = 0.002 * RATE;
+  const attack = 0.0008 * RATE;
   for (let i = 0; i < n; i++) {
     const fade = Math.min(1, i / attack);
     const v = Math.max(-1, Math.min(1, data[i] * scale * fade));
