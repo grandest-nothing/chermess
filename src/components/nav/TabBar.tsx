@@ -1,22 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
-import { Link } from 'expo-router';
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { router, usePathname } from 'expo-router';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
 import { TAB_BAR_HEIGHT, motion } from '@/theme/motion';
 import { LearnIcon, PodiumIcon, PuzzleIcon, RookIcon } from './icons';
 
-const TABS: Record<string, { label: string; href: string; Icon: (p: { size?: number; color: string }) => React.JSX.Element }> = {
-  index: { label: 'Home', href: '/', Icon: RookIcon },
-  puzzles: { label: 'Puzzles', href: '/puzzles', Icon: PuzzleIcon },
-  learn: { label: 'Learn', href: '/learn', Icon: LearnIcon },
-  scoreboard: { label: 'Scores', href: '/scoreboard', Icon: PodiumIcon },
-};
+type IconType = (p: { size?: number; color: string }) => React.JSX.Element;
 
-function Item({ name, focused }: { name: string; focused: boolean }) {
-  const tab = TABS[name];
+const TABS: { label: string; href: string; Icon: IconType }[] = [
+  { label: 'Home', href: '/', Icon: RookIcon },
+  { label: 'Puzzles', href: '/puzzles', Icon: PuzzleIcon },
+  { label: 'Learn', href: '/learn', Icon: LearnIcon },
+  { label: 'Scores', href: '/scoreboard', Icon: PodiumIcon },
+];
+
+function indexFromPath(path: string): number {
+  if (path.startsWith('/puzzles')) return 1;
+  if (path.startsWith('/learn')) return 2;
+  if (path.startsWith('/scoreboard')) return 3;
+  return 0;
+}
+
+function Item({ tab, focused }: { tab: (typeof TABS)[number]; focused: boolean }) {
   const p = useSharedValue(focused ? 1 : 0);
   const press = useSharedValue(1);
   useEffect(() => {
@@ -26,54 +33,55 @@ function Item({ name, focused }: { name: string; focused: boolean }) {
     transform: [{ translateY: -3 * p.value }, { scale: (1 + 0.1 * p.value) * press.value }],
   }));
   const label = useAnimatedStyle(() => ({ opacity: 0.55 + 0.45 * p.value }));
-  if (!tab) return null;
   const color = focused ? colors.amber : colors.muted;
   return (
-    <Link href={tab.href as never} asChild>
-      <Pressable
-        style={styles.item}
-        onPressIn={() => {
-          press.value = withTiming(0.88, { duration: 80 });
-        }}
-        onPressOut={() => {
-          press.value = withTiming(1, { duration: 140 });
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={tab.label}
-      >
-        <Animated.View style={icon}>
-          <tab.Icon color={color} />
-        </Animated.View>
-        <Animated.Text style={[styles.label, { color }, label]}>{tab.label}</Animated.Text>
-      </Pressable>
-    </Link>
+    <Pressable
+      style={styles.item}
+      onPress={() => router.navigate(tab.href as never)}
+      onPressIn={() => {
+        press.value = withTiming(0.88, { duration: 80 });
+      }}
+      onPressOut={() => {
+        press.value = withTiming(1, { duration: 140 });
+      }}
+      role="tab"
+      accessibilityLabel={tab.label}
+    >
+      <Animated.View style={icon} pointerEvents="none">
+        <tab.Icon color={color} />
+      </Animated.View>
+      <Animated.Text style={[styles.label, { color }, label]} pointerEvents="none">
+        {tab.label}
+      </Animated.Text>
+    </Pressable>
   );
 }
 
-export function TabBar({ state }: BottomTabBarProps) {
+export function TabBar() {
   const insets = useSafeAreaInsets();
+  const index = indexFromPath(usePathname());
   const [width, setWidth] = useState(0);
-  const itemW = width / state.routes.length;
+  const itemW = width / TABS.length;
   const x = useSharedValue(0);
   const placed = useRef(false);
   useEffect(() => {
     if (!width) return;
     if (!placed.current) {
-      x.value = state.index * itemW;
+      x.value = index * itemW;
       placed.current = true;
     } else {
-      x.value = withSpring(state.index * itemW, motion.slide);
+      x.value = withSpring(index * itemW, motion.slide);
     }
-  }, [state.index, itemW, width, x]);
+  }, [index, itemW, width, x]);
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
   return (
     <View style={[styles.bar, { paddingBottom: insets.bottom, height: TAB_BAR_HEIGHT + insets.bottom }]}>
       <View style={styles.row} onLayout={onLayout}>
-        {width > 0 ? <Animated.View style={[styles.pill, { width: itemW - 16 }, pill]} /> : null}
-        {state.routes.map((route, i) => (
-          <Item key={route.key} name={route.name} focused={state.index === i} />
+        {width > 0 ? <Animated.View style={[styles.pill, { width: itemW - 16 }, pill]} pointerEvents="none" /> : null}
+        {TABS.map((tab, i) => (
+          <Item key={tab.href} tab={tab} focused={index === i} />
         ))}
       </View>
     </View>
@@ -97,7 +105,6 @@ const styles = StyleSheet.create({
     height: TAB_BAR_HEIGHT - 12,
     borderRadius: 18,
     backgroundColor: colors.surface,
-    pointerEvents: 'none',
   },
   item: { flex: 1, height: TAB_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 2, cursor: 'pointer' },
   label: { fontSize: 11, fontWeight: '800' },
