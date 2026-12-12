@@ -10,8 +10,10 @@ import Animated, {
   withRepeat,
   withSequence,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { UnitArt } from '@/components/art/UnitArt';
 import { CheckIcon, CrownIcon, LockIcon, PlayIcon } from '@/components/nav/icons';
 import { Page } from '@/components/ui/Page';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -69,11 +71,11 @@ function Node({ x, y, test, info }: { x: number; y: number; test: boolean; info:
           </View>
         </Animated.View>
       ) : null}
-      <Animated.View style={[{ flex: 1 }, body]}>
+      <Animated.View style={[{ width: size, height: size }, body]}>
         <PressableScale
           onPress={onPress}
           scaleTo={0.92}
-          style={[s.node, { flex: 1, borderRadius: size / 2, backgroundColor: bg, borderBottomColor: edge }]}
+          style={[s.node, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg, borderBottomColor: edge }]}
         >
           <Icon size={test ? 36 : 30} color={fg} />
         </PressableScale>
@@ -93,7 +95,7 @@ function pathD(pts: { x: number; y: number }[]) {
   return d;
 }
 
-function Unit({ unit, width }: { unit: number; width: number }) {
+function Unit({ unit, width, scrollY }: { unit: number; width: number; scrollY: SharedValue<number> }) {
   const amp = Math.min(70, width * 0.2);
   const first = unit * 10;
   const pts = Array.from({ length: 10 }, (_, i) => ({
@@ -116,6 +118,7 @@ function Unit({ unit, width }: { unit: number; width: number }) {
         {note ? <Text style={ui.muted}>{note}</Text> : null}
       </View>
       <View style={{ width, height: ROW * 10, marginTop: 8 }}>
+        <UnitArt unit={unit} width={width} unitOffset={unit * UNIT_BLOCK} scrollY={scrollY} />
         <Svg width={width} height={ROW * 10} style={StyleSheet.absoluteFill}>
           <Path d={pathD(pts)} stroke={colors.surface} strokeWidth={8} strokeLinecap="round" strokeDasharray="2 14" fill="none" />
           {lead > 0 ? (
@@ -159,7 +162,7 @@ export default function Learn() {
     <Page scrollY={scrollY} scrollRef={ref} header={header} topExtra={52}>
       {UNITS.map((u) => (
         <Reveal key={u} index={u === 0 ? 0 : 1} style={{ alignItems: 'center' }}>
-          <Unit unit={u} width={w} />
+          <Unit unit={u} width={w} scrollY={scrollY} />
         </Reveal>
       ))}
     </Page>
