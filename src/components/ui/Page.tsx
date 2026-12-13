@@ -10,6 +10,8 @@ type Props = {
   children: ReactNode;
   scrollY?: SharedValue<number>;
   scrollRef?: React.RefObject<Animated.ScrollView | null>;
+  // Drawn behind everything, for example a faint illustration.
+  backdrop?: ReactNode;
   // Pinned above the blur. Give topExtra the height of the header so content starts below it.
   header?: ReactNode;
   topExtra?: number;
@@ -23,6 +25,7 @@ export function Page({
   children,
   scrollY,
   scrollRef,
+  backdrop,
   header,
   topExtra = 0,
   footer,
@@ -37,6 +40,7 @@ export function Page({
   });
   return (
     <View style={{ flex: 1 }}>
+      {backdrop}
       <Animated.ScrollView
         ref={scrollRef as never}
         onScroll={onScroll}
