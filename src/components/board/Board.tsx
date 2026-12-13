@@ -3,10 +3,11 @@ import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react
 import type { Square } from 'chess.js';
 import { colors } from '@/theme/colors';
 import type { PieceState } from '@/components/pieces/AnimatedPiece';
-import type { ChessGame } from '@/lib/useChessGame';
+import type { ChessGame, PromotionPiece } from '@/lib/useChessGame';
 import { PieceSprite } from './PieceSprite';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+const PROMO: PromotionPiece[] = ['q', 'r', 'b', 'n'];
 
 export type Pick = { square: string; ok: boolean };
 
@@ -116,6 +117,33 @@ export function Board({ game, orientation = 'w', marks, picks, hints, onSquarePr
           })}
         </View>
       ) : null}
+      {width > 0 && game.promoting ? (
+        <View style={styles.promoWrap}>
+          <Text style={styles.promoTitle}>PROMOTE TO</Text>
+          <View style={styles.promo}>
+            {PROMO.map((p) => (
+              <Pressable
+                key={p}
+                onPress={() => game.choosePromotion(p)}
+                accessibilityRole="button"
+                accessibilityLabel={`promote to ${p}`}
+                style={{ width: sq * 1.3, height: sq * 1.3 }}
+              >
+                <PieceSprite
+                  piece={{ id: `promo-${p}`, type: p.toUpperCase() as 'Q' | 'R' | 'B' | 'N', color: game.promoting!.color, square: 'a1' }}
+                  x={sq * 0.15}
+                  y={sq * 0.15}
+                  size={sq}
+                  state="idle"
+                />
+              </Pressable>
+            ))}
+          </View>
+          <Pressable onPress={game.cancelPromotion} style={styles.promoCancel}>
+            <Text style={styles.promoCancelText}>CANCEL</Text>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -125,4 +153,16 @@ const styles = StyleSheet.create({
   squares: { ...StyleSheet.absoluteFill, borderRadius: 16, overflow: 'hidden' },
   fill: { ...StyleSheet.absoluteFill },
   coord: { position: 'absolute', color: colors.muted, opacity: 0.8, fontWeight: '700' },
+  promoWrap: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(15,8,35,0.82)',
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  promoTitle: { color: colors.parchment, fontSize: 14, letterSpacing: 1 },
+  promo: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 18, padding: 6 },
+  promoCancel: { paddingVertical: 8, paddingHorizontal: 16 },
+  promoCancelText: { color: colors.muted, fontSize: 12, letterSpacing: 0.8 },
 });

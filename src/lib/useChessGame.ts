@@ -6,6 +6,7 @@ import { playSound } from '@/lib/sound';
 
 export type PieceInst = { id: string; type: PieceType; color: PieceColor; square: Square };
 export type GameStatus = 'playing' | 'check' | 'checkmate' | 'stalemate' | 'draw';
+export type PromotionPiece = 'q' | 'r' | 'b' | 'n';
 
 type State = {
   fen: string;
@@ -14,6 +15,8 @@ type State = {
   selected: Square | null;
   lastMove: { from: Square; to: Square } | null;
   landedId: string | null;
+  // A pawn move that reaches the last rank and is waiting for the player to pick a piece.
+  pending: { from: Square; to: Square; color: PieceColor } | null;
 };
 
 function toType(t: string): PieceType {
@@ -28,7 +31,7 @@ function initialState(game: Chess): State {
       if (cell) pieces.push({ id: `p${n++}`, type: toType(cell.type), color: cell.color, square: cell.square });
     }
   }
-  return { fen: game.fen(), pieces, dying: [], selected: null, lastMove: null, landedId: null };
+  return { fen: game.fen(), pieces, dying: [], selected: null, lastMove: null, landedId: null, pending: null };
 }
 
 export type GameOptions = {
@@ -38,6 +41,8 @@ export type GameOptions = {
   locked?: boolean;
   // Called after every move the person makes, with the position before it.
   onMove?: (move: Move, fenBefore: string) => void;
+  // 'queen' promotes straight to a queen; 'choose' asks the person which piece they want.
+  promotion?: 'queen' | 'choose';
 };
 
 // Lesson positions can be deliberately incomplete (no kings), so positions load without validation.
@@ -98,6 +103,7 @@ export function useChessGame(startFen?: string, options: GameOptions = {}) {
           pieces: remaining,
           dying,
           selected: null,
+          pending: null,
           lastMove: { from: m.from, to: m.to },
           landedId: mover.id,
         };
@@ -111,10 +117,16 @@ export function useChessGame(startFen?: string, options: GameOptions = {}) {
 
   const pressSquare = useCallback(
     (sq: Square) => {
-      const { player = 'both', locked, onMove } = opts.current;
-      if (game.isGameOver() || locked) return;
+      const { player = 'both', locked, onMove, promotion = 'queen' } = opts.current;
+      if (game.isGameOver() || locked || state.pending) return;
       if (player !== 'both' && game.turn() !== player) return;
-      if (state.selected && targets.some((m) => m.to === sq)) {
+      const target = state.selected ? targets.find((m) => m.to === sq) : undefined;
+      if (state.selected && target) {
+        if (target.promotion && promotion === 'choose') {
+          const color = game.turn() as PieceColor;
+          setState((s) => ({ ...s, pending: { from: state.selected as Square, to: sq, color } }));
+          return;
+        }
         const before = game.fen();
         if (makeMove(state.selected, sq)) {
           const last = game.history({ verbose: true }).at(-1);
@@ -130,8 +142,25 @@ export function useChessGame(startFen?: string, options: GameOptions = {}) {
         setState((s) => ({ ...s, selected: null }));
       }
     },
-    [game, makeMove, state.pieces, state.selected, targets],
+    [game, makeMove, state.pieces, state.selected, state.pending, targets],
   );
+
+  // Finishes a promotion the player picked from the chooser.
+  const choosePromotion = useCallback(
+    (piece: PromotionPiece) => {
+      const pend = state.pending;
+      if (!pend) return;
+      const before = game.fen();
+      if (makeMove(pend.from, pend.to, piece)) {
+        const last = game.history({ verbose: true }).at(-1);
+        const { onMove } = opts.current;
+        if (last && onMove) onMove(last, before);
+      }
+    },
+    [game, makeMove, state.pending],
+  );
+
+  const cancelPromotion = useCallback(() => setState((s) => ({ ...s, pending: null })), []);
 
   const onExploded = useCallback((id: string) => {
     setState((s) => ({ ...s, dying: s.dying.filter((p) => p.id !== id) }));
@@ -170,6 +199,7 @@ export function useChessGame(startFen?: string, options: GameOptions = {}) {
     targets,
     lastMove: state.lastMove,
     landedId: state.landedId,
+    promoting: state.pending,
     status,
     turn: game.turn() as PieceColor,
     checkSquare,
@@ -181,6 +211,8 @@ export function useChessGame(startFen?: string, options: GameOptions = {}) {
     pressSquare,
     makeMove,
     playUci,
+    choosePromotion,
+    cancelPromotion,
     onExploded,
     reset,
   };
