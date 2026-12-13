@@ -1,12 +1,16 @@
 export const MAX_LEVEL = 75;
-export const BASE_STEP = 100;
+export const BASE_STEP = 1000;
 export const GROWTH = 1.02;
 export const PVP_LOSS_MIN_LEVEL = 10;
 
+// All XP values are 10 times the old ones, so the level pace stays exactly the same.
 export const XP = {
-  lesson: 6,
-  test: 100,
-  pvpDraw: 10,
+  lesson: 60,
+  test: 1000,
+  pvpDraw: 100,
+  botWin: 100,
+  botDraw: 40,
+  botLoss: 15,
 } as const;
 
 export function xpForStep(level: number): number {
@@ -50,9 +54,9 @@ export type PvpResult = 'win' | 'loss' | 'draw';
 
 export function pvpXpDelta(result: PvpResult, myRating: number, oppRating: number): number {
   const gap = oppRating - myRating;
-  if (result === 'win') return clamp(Math.round(80 + gap / 10), 40, 120);
+  if (result === 'win') return clamp(Math.round(800 + gap), 400, 1200);
   if (result === 'draw') return XP.pvpDraw;
-  return -clamp(Math.round(50 - gap / 10), 20, 80);
+  return -clamp(Math.round(500 - gap), 200, 800);
 }
 
 export function applyPvpResult(xp: number, result: PvpResult, myRating: number, oppRating: number): number {

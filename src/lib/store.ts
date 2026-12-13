@@ -154,7 +154,7 @@ export function addXp(amount: number) {
   setState((s) => ({ ...s, ...gain(s, amount) }));
 }
 
-// Marks a lesson or test node as done. XP is only given the first time; replays keep the best score.
+// Marks a lesson or test node as done. Every finish pays full XP, replays included; replays keep the best score.
 export function completeNode(node: number, score: number, xp: number): { firstTime: boolean } {
   const firstTime = !state.completed.includes(node);
   setState((s) => {
@@ -164,7 +164,7 @@ export function completeNode(node: number, score: number, xp: number): { firstTi
       ...t,
       completed: firstTime ? [...t.completed, node] : t.completed,
       scores: { ...t.scores, [key]: Math.max(t.scores[key] ?? 0, score) },
-      ...gain(t, firstTime ? xp : 0),
+      ...gain(t, xp),
       daily: { ...t.daily, lessons: t.daily.lessons + 1 },
     };
   });
