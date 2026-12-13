@@ -187,11 +187,11 @@ export function addPvpXp(amount: number) {
 }
 
 // Counts a loss for a unit test, a puzzle or a PvP game. Leaving one of these early is a loss too.
+// A loss never counts as an active day, so it can't extend your streak.
 export function recordLoss(kind: LossKind) {
   setState((s) => {
-    const t = touchDay(s);
     const key = kind === 'test' ? 'testLosses' : kind === 'puzzle' ? 'puzzleLosses' : 'pvpLosses';
-    return { ...t, stats: { ...t.stats, [key]: t.stats[key] + 1 } };
+    return { ...s, stats: { ...s.stats, [key]: s.stats[key] + 1 } };
   });
 }
 

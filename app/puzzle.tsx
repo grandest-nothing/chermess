@@ -6,7 +6,7 @@ import { Board } from '@/components/board/Board';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { dailyPuzzle, puzzleById } from '@/content/puzzles';
 import { hermLine } from '@/content/herm';
-import { recordLoss, solvePuzzle, useStore } from '@/lib/store';
+import { getState, recordLoss, solvePuzzle, useStore } from '@/lib/store';
 import { useChessGame } from '@/lib/useChessGame';
 import { leave } from '@/lib/nav';
 import { useTopInset } from '@/lib/useTopInset';
@@ -31,6 +31,8 @@ export default function PuzzleScreen() {
   const [line, setLine] = useState('');
   const [leaving, setLeaving] = useState(false);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Puzzles you already solved can be replayed and left freely, they never count as a loss.
+  const alreadySolved = useRef(getState().solvedPuzzles.includes(puzzle.id));
 
   useEffect(
     () => () => {
@@ -41,7 +43,7 @@ export default function PuzzleScreen() {
 
   // Leaving an unsolved puzzle counts as a loss. It asks for a second tap first.
   const onBack = () => {
-    if (phase !== 'solved') {
+    if (phase !== 'solved' && !alreadySolved.current) {
       if (!leaving) {
         setLeaving(true);
         if (leaveTimer.current) clearTimeout(leaveTimer.current);

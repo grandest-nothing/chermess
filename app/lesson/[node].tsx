@@ -11,7 +11,7 @@ import { XP } from '@/config/xp';
 import { section1 } from '@/content/section1';
 import type { Exercise } from '@/content/types';
 import { hermLine } from '@/content/herm';
-import { completeNode, recordLoss, REPLAYS_PER_DAY } from '@/lib/store';
+import { completeNode, getState, recordLoss, REPLAYS_PER_DAY } from '@/lib/store';
 import { leave } from '@/lib/nav';
 import { useTopInset } from '@/lib/useTopInset';
 import { colors } from '@/theme/colors';
@@ -56,6 +56,8 @@ export default function LessonScreen() {
   const [say, setSay] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A test you already passed can be replayed and left freely; only a test you haven't passed can count as a loss.
+  const wasPassed = useRef(getState().completed.includes(g));
   const missed = useRef(new Set<number>());
   const [reward, setReward] = useState<{ xp: number; score: number; first: boolean; left: number } | null>(null);
 
@@ -88,7 +90,7 @@ export default function LessonScreen() {
 
   // Leaving a unit test half way counts as a lost test. It asks for a second tap first.
   const onClose = () => {
-    if (isTest && phase !== 'end' && phase !== 'out') {
+    if (isTest && !wasPassed.current && phase !== 'end' && phase !== 'out') {
       if (!leaving) {
         setLeaving(true);
         if (leaveTimer.current) clearTimeout(leaveTimer.current);
@@ -123,7 +125,7 @@ export default function LessonScreen() {
       const left = hearts - 1;
       setHearts(left);
       if (left <= 0) {
-        recordLoss('test');
+        if (!wasPassed.current) recordLoss('test');
         setPhase('out');
       }
     }
