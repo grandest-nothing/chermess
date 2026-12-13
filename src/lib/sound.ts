@@ -6,7 +6,10 @@ type Voice = { play: () => void };
 const pools: Partial<Record<SoundName, Voice[]>> = {};
 const cursor: Partial<Record<SoundName, number>> = {};
 let enabled = true;
+let clicksOn = true;
 let ready: Promise<void> | null = null;
+// undefined = not tried yet, null = the haptics package is not installed.
+let haptics: any = undefined;
 
 export function setSoundEnabled(value: boolean) {
   enabled = value;
@@ -16,8 +19,13 @@ export function isSoundEnabled() {
   return enabled;
 }
 
+// Turns the menu "tuk" and the light vibration on or off (Settings > Click sound).
+export function setClicksEnabled(value: boolean) {
+  clicksOn = value;
+}
+
 async function build(): Promise<void> {
-  const names: SoundName[] = ['place', 'capture', 'lift'];
+  const names: SoundName[] = ['place', 'capture', 'lift', 'click'];
   if (Platform.OS === 'web') {
     for (const name of names) {
       const url = URL.createObjectURL(new Blob([makeWav(name) as Uint8Array<ArrayBuffer>], { type: 'audio/wav' }));
@@ -79,4 +87,26 @@ export function playSound(name: SoundName, delayMs = 0) {
     if (delayMs > 0) setTimeout(run, delayMs);
     else run();
   });
+}
+
+function vibrate() {
+  if (Platform.OS === 'web') return;
+  if (haptics === undefined) {
+    try {
+      // @ts-ignore
+      haptics = require('expo-haptics');
+    } catch {
+      haptics = null;
+    }
+  }
+  try {
+    haptics?.impactAsync?.(haptics.ImpactFeedbackStyle?.Light);
+  } catch {}
+}
+
+// The tiny tap feedback for buttons: a very soft "tuk" plus a light vibration on phones.
+export function playClick() {
+  if (!clicksOn) return;
+  playSound('click');
+  vibrate();
 }

@@ -176,6 +176,11 @@ export default function Settings() {
 
         <Section title="GAME">
           <Row label="Sound" right={<Toggle on={settings.sound} onPress={() => setSetting('sound', !settings.sound)} />} />
+          <Row
+            label="Click sound"
+            detail="A soft tuk when you tap buttons, plus a light vibration on phones."
+            right={<Toggle on={settings.clicks} onPress={() => setSetting('clicks', !settings.clicks)} />}
+          />
           <Row label="Board coordinates" detail="Letters and numbers on the board edge." right={<Toggle on={settings.showCoords} onPress={() => setSetting('showCoords', !settings.showCoords)} />} />
           <View style={{ gap: 8 }}>
             <Text style={ui.body}>Pawn promotion</Text>

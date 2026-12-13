@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { playClick } from '@/lib/sound';
 
 type Props = {
   onPress?: () => void;
@@ -10,15 +11,20 @@ type Props = {
   containerStyle?: StyleProp<ViewStyle>;
   scaleTo?: number;
   disabled?: boolean;
+  // Skips the tap sound for buttons that make their own sound.
+  silent?: boolean;
 };
 
-export function PressableScale({ onPress, children, style, containerStyle, scaleTo = 0.96, disabled }: Props) {
+export function PressableScale({ onPress, children, style, containerStyle, scaleTo = 0.96, disabled, silent }: Props) {
   const s = useSharedValue(1);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   return (
     <Pressable
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        if (!silent) playClick();
+        onPress?.();
+      }}
       style={containerStyle}
       onPressIn={() => {
         s.value = withTiming(scaleTo, { duration: 90 });

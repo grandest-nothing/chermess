@@ -1,4 +1,4 @@
-export type SoundName = 'place' | 'capture' | 'lift';
+export type SoundName = 'place' | 'capture' | 'lift' | 'click';
 
 type Mode = { f: number; decay: number; gain: number };
 type Recipe = {
@@ -53,6 +53,19 @@ const RECIPES: Record<SoundName, Recipe> = {
     cd: 500,
     knocks: [{ at: 0, amp: 1 }],
     gain: 0.4,
+  },
+  // The menu tap: a tiny, soft, dry "tuk". Very quiet on purpose, you should barely notice it.
+  click: {
+    dur: 0.04,
+    modes: [
+      { f: 1500, decay: 300, gain: 0.35 },
+      { f: 2700, decay: 450, gain: 0.12 },
+    ],
+    click: 0.4,
+    lp: 0.7,
+    cd: 900,
+    knocks: [{ at: 0, amp: 1 }],
+    gain: 0.16,
   },
 };
 
