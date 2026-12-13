@@ -29,49 +29,46 @@ export default function Home() {
         </View>
         <Bar progress={demo.xp / demo.xpToNext} height={6} />
       </View>
-      <View style={s.chip}>
-        <FlameIcon size={18} color={colors.amber} />
-        <Text style={s.chipText}>{demo.streak}</Text>
-      </View>
     </Reveal>
   );
   return (
     <Page header={header} topExtra={68}>
-      <Reveal index={1}>
-        <View style={ui.bubble}>
+      <Reveal index={1} style={s.row}>
+        <View style={[ui.bubble, s.phrase]}>
           <Text style={ui.eyebrow}>HERM</Text>
-          <Text style={ui.bubbleText}>{line}</Text>
+          <Text style={s.phraseText}>{line}</Text>
+        </View>
+        <View style={[ui.card, s.streak]}>
+          <FlameIcon size={34} color={colors.amber} />
+          <Text style={s.streakNum}>{demo.streak}</Text>
+          <Text style={s.streakLabel}>DAY STREAK</Text>
         </View>
       </Reveal>
 
-      <Reveal index={2}>
-        <View style={[ui.card, s.goal]}>
-          <Ring progress={demo.goalDone / demo.goalTotal} />
-          <View style={{ flex: 1 }}>
-            <Text style={ui.h2}>Daily goal</Text>
-            <Text style={ui.muted}>{demo.goalDone} of {demo.goalTotal} lessons done today</Text>
-          </View>
+      <Reveal index={2} style={s.row}>
+        <View style={[ui.card, s.square, s.goal]}>
+          <Ring progress={demo.goalDone / demo.goalTotal} size={112} stroke={12} />
+          <Text style={ui.h2}>Daily goal</Text>
+          <Text style={[ui.muted, s.center]}>{demo.goalDone} of {demo.goalTotal} lessons</Text>
         </View>
-      </Reveal>
-
-      <Reveal index={3}>
-        <PressableScale style={[ui.card, s.cont]} onPress={() => router.navigate('/learn')}>
-          <View style={{ flex: 1 }}>
-            <Text style={ui.eyebrow}>CONTINUE · SECTION 1 · UNIT {unit + 1}</Text>
-            <Text style={ui.h2}>{section1Units[unit]}</Text>
+        <PressableScale containerStyle={s.squareBox} style={[ui.card, s.cont]} onPress={() => router.navigate('/learn')}>
+          <View>
+            <Text style={ui.eyebrow}>CONTINUE</Text>
+            <Text style={s.contUnit}>UNIT {unit + 1}</Text>
+            <Text style={ui.muted}>{section1Units[unit]}</Text>
           </View>
           <View style={s.go}>
-            <PlayIcon size={26} color="white" />
+            <PlayIcon size={30} color="white" />
           </View>
         </PressableScale>
       </Reveal>
 
-      <Reveal index={4} style={s.actions}>
-        <PressableScale style={[ui.button, ui.primary]} onPress={() => router.push('/play')}>
-          <Text style={ui.buttonText}>Play a game</Text>
-        </PressableScale>
+      <Reveal index={3} style={s.buttons}>
         <PressableScale style={[ui.button, ui.secondary]} onPress={() => router.navigate('/puzzles')}>
           <Text style={ui.buttonText}>Daily puzzle</Text>
+        </PressableScale>
+        <PressableScale style={[ui.button, ui.primary]} onPress={() => router.push('/play')}>
+          <Text style={ui.buttonText}>Play a game</Text>
         </PressableScale>
       </Reveal>
     </Page>
@@ -84,25 +81,26 @@ const s = StyleSheet.create({
   name: { fontSize: 26, lineHeight: 30, letterSpacing: 1 },
   lvlRow: { flexDirection: 'row', justifyContent: 'space-between' },
   lvl: { color: colors.muted, fontSize: 11, letterSpacing: 0.6 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.surface,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-  },
-  chipText: { color: colors.amber, fontWeight: '800', fontSize: 16 },
-  goal: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  cont: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  row: { flexDirection: 'row', gap: 12 },
+  phrase: { flex: 2, justifyContent: 'center' },
+  phraseText: { color: colors.parchment, fontSize: 15 },
+  streak: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  streakNum: { color: colors.amber, fontSize: 30, lineHeight: 34 },
+  streakLabel: { color: colors.muted, fontSize: 10, letterSpacing: 0.8 },
+  square: { flex: 1, aspectRatio: 1 },
+  squareBox: { flex: 1, aspectRatio: 1 },
+  goal: { alignItems: 'center', justifyContent: 'center', gap: 6 },
+  center: { textAlign: 'center' },
+  cont: { justifyContent: 'space-between' },
+  contUnit: { color: colors.parchment, fontSize: 26, lineHeight: 30 },
   go: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    alignSelf: 'flex-end',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: colors.violet,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actions: { gap: 12 },
+  buttons: { gap: 12 },
 });
