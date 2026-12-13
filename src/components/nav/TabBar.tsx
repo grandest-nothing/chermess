@@ -49,7 +49,7 @@ function Item({ tab, focused }: { tab: (typeof TABS)[number]; focused: boolean }
     >
       <Animated.View style={[styles.inner, inner]} pointerEvents="none">
         <tab.Icon color={color} />
-        <Animated.Text style={[styles.label, { color }]}>{tab.label}</Animated.Text>
+        <Animated.Text style={[styles.label, { color }]}>{tab.label.toUpperCase()}</Animated.Text>
       </Animated.View>
     </Pressable>
   );
@@ -121,5 +121,5 @@ const styles = StyleSheet.create({
   },
   item: { flex: 1, height: TAB_BAR_HEIGHT - 2, alignItems: 'center', justifyContent: 'center', cursor: 'pointer' },
   inner: { alignItems: 'center', justifyContent: 'center', gap: 2 },
-  label: { fontSize: 11, fontWeight: '800' },
+  label: { fontSize: 10, letterSpacing: 0.8 },
 });
