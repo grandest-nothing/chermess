@@ -49,7 +49,7 @@ export default function Home() {
           <Text style={s.phraseText}>{line}</Text>
         </View>
         <View style={[ui.card, s.streak]}>
-          <FlameIcon size={34} color={colors.amber} />
+          <FlameIcon size={46} color={colors.amber} />
           <Text style={s.streakNum}>{demo.streak}</Text>
           <Text style={s.streakLabel}>DAY STREAK</Text>
         </View>
@@ -82,12 +82,12 @@ const s = StyleSheet.create({
   name: { fontSize: 26, lineHeight: 30, letterSpacing: 1 },
   lvlRow: { flexDirection: 'row', justifyContent: 'space-between' },
   lvl: { color: colors.muted, fontSize: 11, letterSpacing: 0.6 },
-  row: { flexDirection: 'row', gap: 12 },
-  phrase: { flex: 2, justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'stretch', gap: 12 },
+  phrase: { flex: 1, justifyContent: 'center' },
   phraseText: { color: colors.parchment, fontSize: 15 },
   streak: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  streakNum: { color: colors.amber, fontSize: 30, lineHeight: 34 },
-  streakLabel: { color: colors.muted, fontSize: 10, letterSpacing: 0.8 },
+  streakNum: { color: colors.amber, fontSize: 44, lineHeight: 48 },
+  streakLabel: { color: colors.muted, fontSize: 11, letterSpacing: 0.8 },
   square: { flex: 1, aspectRatio: 1 },
   squareBox: { flex: 1, aspectRatio: 1 },
   goal: { alignItems: 'center', justifyContent: 'center', gap: 4 },
