@@ -5,10 +5,11 @@ import { colors } from '@/theme/colors';
 import { ui } from '@/theme/ui';
 
 // Herm with a speech bubble. Used by lessons and games.
+// The row never gets shorter than Herm himself, so short and long lines keep the board in the same place.
 export function HermSays({ text, face = 'happy', tone = 'plain', size = 64 }: { text: string; face?: Face; tone?: 'plain' | 'good' | 'bad'; size?: number }) {
   const border = tone === 'good' ? colors.success : tone === 'bad' ? '#F05A6E' : colors.violet;
   return (
-    <View style={s.row}>
+    <View style={[s.row, { minHeight: size * 1.36 }]}>
       <Svg width={size} height={size * 1.36} viewBox="0 0 100 136">
         <Herm face={face} />
       </Svg>

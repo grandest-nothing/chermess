@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Board } from '@/components/board/Board';
 import { HermSays } from '@/components/lesson/HermSays';
+import { Avatar } from '@/components/ui/Avatar';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { XP } from '@/config/xp';
 import { botFor, botLevelFor, chooseMoveAsync } from '@/lib/engine/bot';
@@ -101,6 +102,7 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
   const insets = useSafeAreaInsets();
   const coords = useStore((s) => s.settings.showCoords);
   const promotion = useStore((s) => s.settings.promotion);
+  const profile = useStore((s) => s.profile);
   const w = Math.min(width - 32, 520);
   const bot = botFor(setup.level);
   const vsBot = setup.mode === 'bot';
@@ -166,45 +168,61 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
   const title = !result ? '' : !vsBot ? 'Game over' : result.result === 'win' ? 'You won' : result.result === 'loss' ? 'You lost' : 'Draw';
 
   return (
-    <View style={[s.screen, { paddingTop: top, alignItems: 'center' }]}>
-      <ScrollView contentContainerStyle={[s.game, { width: w, paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
-        <View style={s.player}>
-          <Text style={ui.h2}>{vsBot ? bot.name : setup.color === 'w' ? 'Black' : 'White'}</Text>
-          <Text style={ui.muted}>{vsBot ? (thinking ? 'Thinking...' : `${bot.rating}`) : ''}</Text>
-        </View>
-        <Board game={game} orientation={vsBot ? setup.color : 'w'} showCoords={coords} />
-        <View style={s.player}>
-          <Text style={ui.h2}>{vsBot ? 'You' : 'White'}</Text>
-          <Text style={ui.muted}>{vsBot ? (setup.color === 'w' ? 'White' : 'Black') : ''}</Text>
-        </View>
-
-        {result ? (
-          <View style={[ui.card, s.result]}>
-            <Text style={ui.h1}>{title}</Text>
-            <Text style={ui.body}>{vsBot ? `${result.why[0].toUpperCase()}${result.why.slice(1)}.` : result.why}</Text>
-            {vsBot ? <Text style={ui.muted}>+{result.xp} XP</Text> : null}
-            <View style={s.row}>
-              <PressableScale onPress={onExit} containerStyle={{ flex: 1 }} style={[ui.button, ui.primary]}>
-                <Text style={[ui.buttonText, { color: colors.ink }]}>NEW GAME</Text>
-              </PressableScale>
-              <PressableScale onPress={() => leave('/')} containerStyle={{ flex: 1 }} style={[ui.button, ui.secondary]}>
-                <Text style={ui.buttonText}>DONE</Text>
-              </PressableScale>
-            </View>
-          </View>
-        ) : (
+    <View style={[s.screen, { paddingTop: top }]}>
+      <View style={s.topBar}>
+        {!result ? (
           <>
-            <HermSays text={line(game.status, mine, setup.mode, thinking)} face={game.status === 'check' ? 'worried' : 'happy'} size={52} />
-            <View style={s.row}>
-              <PressableScale onPress={resign} containerStyle={{ flex: 1 }} style={[ui.button, ui.secondary]}>
-                <Text style={ui.buttonText}>RESIGN</Text>
-              </PressableScale>
-              <PressableScale onPress={onExit} containerStyle={{ flex: 1 }} style={[ui.button, ui.secondary]}>
-                <Text style={ui.buttonText}>LEAVE</Text>
-              </PressableScale>
-            </View>
+            <PressableScale onPress={resign} style={[ui.button, ui.secondary, s.mini]}>
+              <Text style={s.miniText}>RESIGN</Text>
+            </PressableScale>
+            <PressableScale onPress={onExit} style={[ui.button, ui.secondary, s.mini]}>
+              <Text style={s.miniText}>LEAVE</Text>
+            </PressableScale>
           </>
-        )}
+        ) : null}
+      </View>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={[s.gameBody, { paddingBottom: insets.bottom + 24 }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={[s.game, { width: w }]}>
+          {!result ? (
+            <HermSays text={line(game.status, mine, setup.mode, thinking)} face={game.status === 'check' ? 'worried' : 'happy'} size={52} />
+          ) : null}
+          <View style={s.player}>
+            <Text style={ui.h2}>{vsBot ? bot.name : setup.color === 'w' ? 'Black' : 'White'}</Text>
+            <Text style={ui.muted}>{vsBot ? (thinking ? 'Thinking...' : `${bot.rating}`) : ''}</Text>
+          </View>
+          <Board game={game} orientation={vsBot ? setup.color : 'w'} showCoords={coords} />
+          <View style={s.player}>
+            {vsBot ? (
+              <View style={s.me}>
+                <Avatar index={profile.avatar} size={34} />
+                <Text style={ui.h2} numberOfLines={1}>{profile.name}</Text>
+              </View>
+            ) : (
+              <Text style={ui.h2}>White</Text>
+            )}
+            <Text style={ui.muted}>{vsBot ? (setup.color === 'w' ? 'White' : 'Black') : ''}</Text>
+          </View>
+
+          {result ? (
+            <View style={[ui.card, s.result]}>
+              <Text style={ui.h1}>{title}</Text>
+              <Text style={ui.body}>{vsBot ? `${result.why[0].toUpperCase()}${result.why.slice(1)}.` : result.why}</Text>
+              {vsBot ? <Text style={ui.muted}>+{result.xp} XP</Text> : null}
+              <View style={s.row}>
+                <PressableScale onPress={onExit} containerStyle={{ flex: 1 }} style={[ui.button, ui.primary]}>
+                  <Text style={[ui.buttonText, { color: colors.ink }]}>NEW GAME</Text>
+                </PressableScale>
+                <PressableScale onPress={() => leave('/')} containerStyle={{ flex: 1 }} style={[ui.button, ui.secondary]}>
+                  <Text style={ui.buttonText}>DONE</Text>
+                </PressableScale>
+              </View>
+            </View>
+          ) : null}
+        </View>
       </ScrollView>
     </View>
   );
@@ -215,11 +233,16 @@ const s = StyleSheet.create({
   lobby: { paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   topRow: { flexDirection: 'row' },
   small: { paddingVertical: 10, paddingHorizontal: 16 },
+  topBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 8, minHeight: 48 },
+  mini: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 12 },
+  miniText: { color: colors.parchment, fontSize: 12, letterSpacing: 0.8 },
   opp: { gap: 4 },
   oppName: { color: colors.amber, fontSize: 28, lineHeight: 34 },
   row: { flexDirection: 'row', gap: 10 },
   chosen: { backgroundColor: colors.amber, borderBottomColor: '#C98A10' },
-  game: { gap: 12, alignSelf: 'center' },
+  gameBody: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
+  game: { gap: 12 },
   player: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  me: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
   result: { gap: 8 },
 });

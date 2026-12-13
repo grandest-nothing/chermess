@@ -34,6 +34,20 @@ function initialState(game: Chess): State {
   return { fen: game.fen(), pieces, dying: [], selected: null, lastMove: null, landedId: null, pending: null };
 }
 
+// Draw rules (insufficient material and so on) only make sense when both kings are on the board.
+// Lesson positions often have no kings, and chess.js would call a queen, a pawn and a knight "insufficient material"
+// and lock the board, so draws only count in real games.
+function bothKings(game: Chess): boolean {
+  let kings = 0;
+  for (const row of game.board()) for (const c of row) if (c && c.type === 'k') kings++;
+  return kings >= 2;
+}
+
+function isOver(game: Chess): boolean {
+  if (game.isCheckmate() || game.isStalemate()) return true;
+  return bothKings(game) && game.isDraw();
+}
+
 export type GameOptions = {
   // Which side the person can move. 'both' is pass-and-play.
   player?: 'w' | 'b' | 'both';
@@ -118,7 +132,7 @@ export function useChessGame(startFen?: string, options: GameOptions = {}) {
   const pressSquare = useCallback(
     (sq: Square) => {
       const { player = 'both', locked, onMove, promotion = 'queen' } = opts.current;
-      if (game.isGameOver() || locked || state.pending) return;
+      if (isOver(game) || locked || state.pending) return;
       if (player !== 'both' && game.turn() !== player) return;
       const target = state.selected ? targets.find((m) => m.to === sq) : undefined;
       if (state.selected && target) {
@@ -181,7 +195,7 @@ export function useChessGame(startFen?: string, options: GameOptions = {}) {
     ? 'checkmate'
     : game.isStalemate()
       ? 'stalemate'
-      : game.isDraw()
+      : bothKings(game) && game.isDraw()
         ? 'draw'
         : game.isCheck()
           ? 'check'
@@ -206,7 +220,7 @@ export function useChessGame(startFen?: string, options: GameOptions = {}) {
     fen: state.fen,
     liveFen: () => gameRef.current!.fen(),
     history: () => gameRef.current!.history(),
-    isGameOver: () => gameRef.current!.isGameOver(),
+    isGameOver: () => isOver(gameRef.current!),
     winner: (): PieceColor | null => (gameRef.current!.isCheckmate() ? (gameRef.current!.turn() === 'w' ? 'b' : 'w') : null),
     pressSquare,
     makeMove,

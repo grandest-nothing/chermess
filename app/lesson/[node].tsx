@@ -231,12 +231,6 @@ export default function LessonScreen() {
           face={line?.face ?? (ex.kind === 'info' ? 'happy' : 'determined')}
           tone={line?.tone ?? 'plain'}
         />
-        {hint && ex.kind !== 'info' ? (
-          <View style={[ui.card, s.hint]}>
-            <Text style={ui.eyebrow}>HINT</Text>
-            <Text style={ui.body}>{ex.hint}</Text>
-          </View>
-        ) : null}
         <ExerciseView
           key={`ex-${run}-${idx}`}
           ex={ex}
@@ -248,6 +242,12 @@ export default function LessonScreen() {
             setSay(text);
           }}
         />
+        {hint && ex.kind !== 'info' ? (
+          <View style={[ui.card, s.hint]}>
+            <Text style={ui.eyebrow}>HINT</Text>
+            <Text style={ui.body}>{ex.hint}</Text>
+          </View>
+        ) : null}
       </ScrollView>
 
       <View style={[s.footer, { width: w, paddingBottom: insets.bottom + 16 }]}>
