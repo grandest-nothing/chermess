@@ -20,8 +20,15 @@ export default function Home() {
   const unit = Math.floor(firstOpenNode() / 10);
   const header = (
     <Reveal index={0} style={s.top}>
-      <Logo size={48} />
-      <Text style={[ui.h1, { flex: 1 }]}>Chermess</Text>
+      <Logo size={52} />
+      <View style={s.nameCol}>
+        <Text style={[ui.h1, s.name]}>CHERMESS</Text>
+        <View style={s.lvlRow}>
+          <Text style={s.lvl}>LEVEL {demo.level} {stage.name.toUpperCase()}</Text>
+          <Text style={s.lvl}>{demo.xp} / {demo.xpToNext} XP</Text>
+        </View>
+        <Bar progress={demo.xp / demo.xpToNext} height={6} />
+      </View>
       <View style={s.chip}>
         <FlameIcon size={18} color={colors.amber} />
         <Text style={s.chipText}>{demo.streak}</Text>
@@ -29,7 +36,7 @@ export default function Home() {
     </Reveal>
   );
   return (
-    <Page header={header} topExtra={56}>
+    <Page header={header} topExtra={68}>
       <Reveal index={1}>
         <View style={ui.bubble}>
           <Text style={ui.eyebrow}>HERM</Text>
@@ -38,17 +45,6 @@ export default function Home() {
       </Reveal>
 
       <Reveal index={2}>
-        <View style={ui.card}>
-          <View style={s.rowBetween}>
-            <Text style={ui.h2}>Level {demo.level} {stage.name}</Text>
-            <Text style={ui.muted}>{demo.xp} / {demo.xpToNext} XP</Text>
-          </View>
-          <View style={{ height: 12 }} />
-          <Bar progress={demo.xp / demo.xpToNext} />
-        </View>
-      </Reveal>
-
-      <Reveal index={3}>
         <View style={[ui.card, s.goal]}>
           <Ring progress={demo.goalDone / demo.goalTotal} />
           <View style={{ flex: 1 }}>
@@ -58,7 +54,7 @@ export default function Home() {
         </View>
       </Reveal>
 
-      <Reveal index={4}>
+      <Reveal index={3}>
         <PressableScale style={[ui.card, s.cont]} onPress={() => router.navigate('/learn')}>
           <View style={{ flex: 1 }}>
             <Text style={ui.eyebrow}>CONTINUE · SECTION 1 · UNIT {unit + 1}</Text>
@@ -70,7 +66,7 @@ export default function Home() {
         </PressableScale>
       </Reveal>
 
-      <Reveal index={5} style={s.actions}>
+      <Reveal index={4} style={s.actions}>
         <PressableScale style={[ui.button, ui.primary]} onPress={() => router.push('/play')}>
           <Text style={ui.buttonText}>Play a game</Text>
         </PressableScale>
@@ -84,6 +80,10 @@ export default function Home() {
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  nameCol: { flex: 1, gap: 4 },
+  name: { fontSize: 26, lineHeight: 30, letterSpacing: 1 },
+  lvlRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  lvl: { color: colors.muted, fontSize: 11, letterSpacing: 0.6 },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -94,7 +94,6 @@ const s = StyleSheet.create({
     borderRadius: 14,
   },
   chipText: { color: colors.amber, fontWeight: '800', fontSize: 16 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   goal: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   cont: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   go: {

@@ -44,7 +44,7 @@ export function Ring({ progress, size = 84, stroke = 10 }: { progress: number; s
   );
 }
 
-export function Bar({ progress, color = colors.flame }: { progress: number; color?: string }) {
+export function Bar({ progress, color = colors.flame, height = 14 }: { progress: number; color?: string; height?: number }) {
   const p = useSharedValue(0);
   useFocusEffect(
     useCallback(() => {
@@ -54,8 +54,8 @@ export function Bar({ progress, color = colors.flame }: { progress: number; colo
   );
   const a = useAnimatedStyle(() => ({ width: `${p.value * 100}%` }));
   return (
-    <View style={{ height: 14, borderRadius: 7, backgroundColor: colors.bg, overflow: 'hidden' }}>
-      <Animated.View style={[{ height: 14, borderRadius: 7, backgroundColor: color }, a]} />
+    <View style={{ height, borderRadius: height / 2, backgroundColor: colors.bg, overflow: 'hidden' }}>
+      <Animated.View style={[{ height, borderRadius: height / 2, backgroundColor: color }, a]} />
     </View>
   );
 }

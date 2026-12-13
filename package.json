@@ -16,9 +16,11 @@
     "export:svgs": "node --experimental-strip-types scripts/export-piece-svgs.mjs"
   },
   "dependencies": {
+    "@expo-google-fonts/rakkas": "*",
     "chess.js": "^1.0.0",
     "expo": "~58.0.0",
     "expo-constants": "*",
+    "expo-font": "*",
     "expo-linking": "*",
     "expo-router": "*",
     "expo-status-bar": "*",
