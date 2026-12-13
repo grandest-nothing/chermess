@@ -86,6 +86,7 @@ export const en = {
   'play.start': 'START GAME',
   'play.passAndPlay': 'PASS AND PLAY ON THIS PHONE',
   'play.record': 'Record vs computer: {{w}} W, {{l}} L, {{d}} D',
+  'play.clockNote': 'Each side gets {{min}} minutes. Your clock runs only on your turn.',
 
   // Game
   'game.checkMine': "You're in check. Get the king out of there.",
@@ -108,9 +109,11 @@ export const en = {
   'game.whyStalemate': 'By stalemate.',
   'game.whyRules': 'By draw rules.',
   'game.whyResign': 'By resignation.',
+  'game.whyTime': 'On time.',
   'game.localWins': '{{side}} wins by checkmate.',
   'game.localDraw': 'Draw.',
   'game.localResigned': '{{side}} resigned.',
+  'game.localTimeout': '{{side}} ran out of time. {{winner}} wins.',
   'game.xp': '+{{xp}} XP',
   'game.newGame': 'NEW GAME',
   'game.done': 'DONE',

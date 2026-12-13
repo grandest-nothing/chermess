@@ -1,6 +1,7 @@
 import type { Key } from './en';
 
-// Portuguese (Brazil). The type forces every key from en.ts to exist here.
+// Brazilian Portuguese (pt-BR) only. Always write Brazilian, never European Portuguese.
+// The type forces every key from en.ts to exist here.
 export const pt: Record<Key, string> = {
   // Settings
   'settings.title': 'Configurações',
@@ -87,6 +88,7 @@ export const pt: Record<Key, string> = {
   'play.start': 'COMEÇAR PARTIDA',
   'play.passAndPlay': 'JOGAR A DOIS NESTE CELULAR',
   'play.record': 'Recorde contra o computador: {{w}} V, {{l}} D, {{d}} E',
+  'play.clockNote': 'Cada lado tem {{min}} minutos. Seu relógio só corre na sua vez.',
 
   // Game
   'game.checkMine': 'Você está em xeque. Tire o rei dali.',
@@ -109,9 +111,11 @@ export const pt: Record<Key, string> = {
   'game.whyStalemate': 'Por afogamento.',
   'game.whyRules': 'Pelas regras de empate.',
   'game.whyResign': 'Por desistência.',
+  'game.whyTime': 'Por tempo.',
   'game.localWins': '{{side}} vencem por xeque-mate.',
   'game.localDraw': 'Empate.',
   'game.localResigned': '{{side}} desistiram.',
+  'game.localTimeout': '{{side}} ficaram sem tempo. {{winner}} vencem.',
   'game.xp': '+{{xp}} XP',
   'game.newGame': 'NOVA PARTIDA',
   'game.done': 'PRONTO',

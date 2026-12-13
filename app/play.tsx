@@ -21,6 +21,11 @@ import { ui } from '@/theme/ui';
 const BOT_XP: Record<GameResult, number> = { win: XP.botWin, draw: XP.botDraw, loss: XP.botLoss };
 const MIN_MOVES_FOR_LOSS_XP = 5;
 
+// Chess clock: every side gets the same time, only the side to move loses it, no increment.
+const GAME_MINUTES = 10;
+const START_MS = GAME_MINUTES * 60 * 1000;
+const LOW_MS = 20 * 1000;
+
 type Mode = 'bot' | 'local';
 type Side = 'w' | 'b' | 'random';
 type Setup = { mode: Mode; color: 'w' | 'b'; level: number };
@@ -31,6 +36,20 @@ function line(t: T, status: GameStatus, mine: boolean, mode: Mode, thinking: boo
   if (mode === 'bot' && thinking) return t('game.thinkingLine');
   if (mode === 'local') return mine ? t('game.localWhite') : t('game.localBlack');
   return mine ? t('game.yourMove') : t('game.theirMove');
+}
+
+function fmt(ms: number): string {
+  const total = Math.ceil(ms / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+function ClockPill({ ms, active }: { ms: number; active: boolean }) {
+  const low = ms <= LOW_MS;
+  return (
+    <View style={[s.clock, active && s.clockOn]}>
+      <Text style={[s.clockText, active && { color: colors.ink }, low && (active ? s.clockLowOn : s.clockLow)]}>{fmt(ms)}</Text>
+    </View>
+  );
 }
 
 export default function Play() {
@@ -81,6 +100,7 @@ function Lobby({ onStart }: { onStart: (s: Setup) => void }) {
           </PressableScale>
         ))}
       </View>
+      <Text style={[ui.muted, { textAlign: 'center' }]}>{t('play.clockNote', { min: GAME_MINUTES })}</Text>
       <PressableScale onPress={() => start('bot')} style={[ui.button, ui.primary]}>
         <Text style={[ui.buttonText, { color: colors.ink }]}>{t('play.start')}</Text>
       </PressableScale>
@@ -107,7 +127,10 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
   const vsBot = setup.mode === 'bot';
   const [thinking, setThinking] = useState(false);
   const [result, setResult] = useState<{ result: GameResult; why: string; xp: number } | null>(null);
+  const [clock, setClock] = useState({ w: START_MS, b: START_MS });
   const alive = useRef(true);
+  const over = useRef(false);
+  const turnRef = useRef<'w' | 'b'>('w');
   useEffect(
     () => () => {
       alive.current = false;
@@ -116,6 +139,7 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
   );
 
   const end = (res: GameResult, why: string) => {
+    over.current = true;
     const moves = Math.ceil(game.history().length / 2);
     const xp = vsBot ? (res === 'loss' && moves < MIN_MOVES_FOR_LOSS_XP ? 0 : BOT_XP[res]) : 0;
     if (vsBot) recordGame({ botLevel: setup.level, color: setup.color, result: res, moves }, xp);
@@ -125,18 +149,35 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
   const sideName = (c: 'w' | 'b') => t(c === 'w' ? 'game.whiteName' : 'game.blackName');
 
   const judge = () => {
+    if (over.current) return true;
     if (!game.isGameOver()) return false;
     const winner = game.winner();
-    if (!vsBot) setResult({ result: 'draw', why: winner ? t('game.localWins', { side: sideName(winner) }) : t('game.localDraw'), xp: 0 });
-    else if (winner) end(winner === setup.color ? 'win' : 'loss', t('game.whyCheckmate'));
+    if (!vsBot) {
+      over.current = true;
+      setResult({ result: 'draw', why: winner ? t('game.localWins', { side: sideName(winner) }) : t('game.localDraw'), xp: 0 });
+    } else if (winner) end(winner === setup.color ? 'win' : 'loss', t('game.whyCheckmate'));
     else end('draw', game.status === 'stalemate' ? t('game.whyStalemate') : t('game.whyRules'));
     return true;
+  };
+
+  // A side whose clock reaches zero loses on time.
+  const timeOut = (loser: 'w' | 'b') => {
+    if (over.current) return;
+    if (vsBot) end(loser === setup.color ? 'loss' : 'win', t('game.whyTime'));
+    else {
+      over.current = true;
+      setResult({
+        result: 'draw',
+        why: t('game.localTimeout', { side: sideName(loser), winner: sideName(loser === 'w' ? 'b' : 'w') }),
+        xp: 0,
+      });
+    }
   };
 
   const botMove = () => {
     setThinking(true);
     void chooseMoveAsync(game.liveFen(), setup.level).then((uci) => {
-      if (!alive.current) return;
+      if (!alive.current || over.current) return;
       if (uci) game.playUci(uci);
       setThinking(false);
       judge();
@@ -152,6 +193,28 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
       if (vsBot) botMove();
     },
   });
+  turnRef.current = game.turn;
+
+  // The clock of the side to move runs. It stops when that side moves and the other side's clock starts.
+  useEffect(() => {
+    if (result) return;
+    let last = Date.now();
+    const id = setInterval(() => {
+      const now = Date.now();
+      const dt = now - last;
+      last = now;
+      const side = turnRef.current;
+      setClock((c) => ({ ...c, [side]: Math.max(0, c[side] - dt) }));
+    }, 100);
+    return () => clearInterval(id);
+  }, [result]);
+
+  useEffect(() => {
+    if (over.current) return;
+    if (clock.w <= 0) timeOut('w');
+    else if (clock.b <= 0) timeOut('b');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clock]);
 
   // The computer opens when you play Black.
   useEffect(() => {
@@ -160,13 +223,18 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
   }, []);
 
   const resign = () => {
-    if (result) return;
+    if (result || over.current) return;
     if (vsBot) end('loss', t('game.whyResign'));
-    else setResult({ result: 'draw', why: t('game.localResigned', { side: sideName(game.turn) }), xp: 0 });
+    else {
+      over.current = true;
+      setResult({ result: 'draw', why: t('game.localResigned', { side: sideName(game.turn) }), xp: 0 });
+    }
   };
 
   const mine = vsBot ? game.turn === setup.color : game.turn === 'w';
   const title = !result ? '' : !vsBot ? t('game.over') : result.result === 'win' ? t('game.won') : result.result === 'loss' ? t('game.lost') : t('game.draw');
+  const bottomSide: 'w' | 'b' = vsBot ? setup.color : 'w';
+  const topSide: 'w' | 'b' = bottomSide === 'w' ? 'b' : 'w';
 
   return (
     <View style={[s.screen, { paddingTop: top }]}>
@@ -192,20 +260,28 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
             <HermSays text={line(t, game.status, mine, setup.mode, thinking)} face={game.status === 'check' ? 'worried' : 'happy'} size={52} />
           ) : null}
           <View style={s.player}>
-            <Text style={ui.h2}>{vsBot ? bot.name : setup.color === 'w' ? sideName('b') : sideName('w')}</Text>
-            <Text style={ui.muted}>{vsBot ? (thinking ? t('game.thinking') : `${bot.rating}`) : ''}</Text>
+            <View style={s.who}>
+              <Text style={ui.h2} numberOfLines={1}>{vsBot ? bot.name : sideName(topSide)}</Text>
+              <Text style={ui.muted}>{vsBot ? (thinking ? t('game.thinking') : `${bot.rating}`) : ''}</Text>
+            </View>
+            <ClockPill ms={clock[topSide]} active={!result && game.turn === topSide} />
           </View>
-          <Board game={game} orientation={vsBot ? setup.color : 'w'} showCoords={coords} />
+          <Board game={game} orientation={bottomSide} showCoords={coords} />
           <View style={s.player}>
             {vsBot ? (
               <View style={s.me}>
                 <Avatar index={profile.avatar} size={34} />
-                <Text style={ui.h2} numberOfLines={1}>{profile.name}</Text>
+                <View style={s.who}>
+                  <Text style={ui.h2} numberOfLines={1}>{profile.name}</Text>
+                  <Text style={ui.muted}>{sideName(setup.color)}</Text>
+                </View>
               </View>
             ) : (
-              <Text style={ui.h2}>{sideName('w')}</Text>
+              <View style={s.who}>
+                <Text style={ui.h2}>{sideName('w')}</Text>
+              </View>
             )}
-            <Text style={ui.muted}>{vsBot ? sideName(setup.color) : ''}</Text>
+            <ClockPill ms={clock[bottomSide]} active={!result && game.turn === bottomSide} />
           </View>
 
           {result ? (
@@ -243,7 +319,13 @@ const s = StyleSheet.create({
   chosen: { backgroundColor: colors.amber, borderBottomColor: '#C98A10' },
   gameBody: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
   game: { gap: 12 },
-  player: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  player: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  who: { flexShrink: 1 },
   me: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
+  clock: { minWidth: 86, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center' },
+  clockOn: { backgroundColor: colors.amber },
+  clockText: { color: colors.parchment, fontSize: 22, lineHeight: 26, letterSpacing: 1 },
+  clockLow: { color: '#F05A6E' },
+  clockLowOn: { color: '#8A2231' },
   result: { gap: 8 },
 });
