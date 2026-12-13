@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 import Animated, {
   Easing,
@@ -10,6 +10,8 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import type { ImageSourcePropType } from 'react-native';
+import { learnImages } from '@/content/learnImages';
 import {
   Bishop,
   BigCrown,
@@ -314,6 +316,7 @@ function Ellipse2() {
 
 type ArtProps = {
   Scene: () => React.JSX.Element;
+  image?: ImageSourcePropType;
   width: number;
   left: boolean;
   top: number;
@@ -322,7 +325,7 @@ type ArtProps = {
   scrollY: SharedValue<number>;
 };
 
-function Art({ Scene, width, left, top, delay, unitOffset, scrollY }: ArtProps) {
+function Art({ Scene, image, width, left, top, delay, unitOffset, scrollY }: ArtProps) {
   const float = useSharedValue(0);
   useEffect(() => {
     float.value = withDelay(
@@ -335,14 +338,19 @@ function Art({ Scene, width, left, top, delay, unitOffset, scrollY }: ArtProps) 
     return { transform: [{ translateY: (float.value - 0.5) * 10 + par }] };
   });
   const size = Math.min(250, width * 0.72);
+  const height = image ? size * 0.75 : (size * 200) / 240;
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.art, { width: size, height: (size * 200) / 240, top }, left ? { left: -6 } : { right: -6 }, a]}
+      style={[styles.art, { width: size, height, top }, left ? { left: -6 } : { right: -6 }, a]}
     >
-      <Svg width={size} height={(size * 200) / 240} viewBox="0 0 240 200">
-        <Scene />
-      </Svg>
+      {image ? (
+        <Image source={image} resizeMode="contain" style={{ width: size, height, borderRadius: 24 }} />
+      ) : (
+        <Svg width={size} height={height} viewBox="0 0 240 200">
+          <Scene />
+        </Svg>
+      )}
     </Animated.View>
   );
 }
@@ -355,8 +363,26 @@ export function UnitArt({ unit, width, unitOffset, scrollY }: Props) {
   const left = unit % 2 === 0;
   return (
     <>
-      <Art Scene={pair[0]} width={width} left={left} top={120} delay={unit * 280} unitOffset={unitOffset} scrollY={scrollY} />
-      <Art Scene={pair[1]} width={width} left={!left} top={580} delay={unit * 280 + 900} unitOffset={unitOffset} scrollY={scrollY} />
+      <Art
+        Scene={pair[0]}
+        image={learnImages[`${unit}a`]}
+        width={width}
+        left={left}
+        top={120}
+        delay={unit * 280}
+        unitOffset={unitOffset}
+        scrollY={scrollY}
+      />
+      <Art
+        Scene={pair[1]}
+        image={learnImages[`${unit}b`]}
+        width={width}
+        left={!left}
+        top={580}
+        delay={unit * 280 + 900}
+        unitOffset={unitOffset}
+        scrollY={scrollY}
+      />
     </>
   );
 }
