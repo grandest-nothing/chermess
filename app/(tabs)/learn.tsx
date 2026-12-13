@@ -26,7 +26,7 @@ import { TAB_BAR_HEIGHT, TAB_FLOAT } from '@/theme/motion';
 import { ui } from '@/theme/ui';
 
 const ROW = 96;
-const HEAD = 88;
+const HEAD = 104;
 const GAP = 16;
 const PATH_H = ROW * 10;
 const BLOCK = HEAD + 8 + PATH_H + GAP;
@@ -158,9 +158,9 @@ function UnitHeader({
   return (
     <Animated.View style={[s.headWrap, { left, width }, a]}>
       <View style={[ui.card, s.head]}>
-        <Text style={ui.eyebrow}>UNIT {unit + 1}</Text>
-        <Text style={ui.h2} numberOfLines={1}>{section1Units[unit]}</Text>
-        {note ? <Text style={ui.muted} numberOfLines={1}>{note}</Text> : null}
+        <Text style={[ui.eyebrow, s.eyebrow]}>UNIT {unit + 1}</Text>
+        <Text style={[ui.h2, s.name]} numberOfLines={1}>{section1Units[unit]}</Text>
+        {note ? <Text style={[ui.muted, s.note]} numberOfLines={1}>{note}</Text> : null}
       </View>
     </Animated.View>
   );
@@ -174,7 +174,7 @@ export default function Learn() {
   const topInset = useTopInset();
   const w = Math.min(width - 32, 520);
   const left = (width - w) / 2;
-  const stickY = topInset + 56;
+  const stickY = topInset + 64;
   const scrollY = useSharedValue(0);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -221,8 +221,8 @@ export default function Learn() {
       </View>
 
       <View pointerEvents="none" style={[s.title, { top: topInset }]}>
-        <Text style={ui.eyebrow}>SECTION 1</Text>
-        <Text style={ui.h2}>{sectionNames[0]}</Text>
+        <Text style={[ui.eyebrow, s.eyebrow]}>SECTION 1</Text>
+        <Text style={[ui.h2, s.name]}>{sectionNames[0]}</Text>
       </View>
     </View>
   );
@@ -232,9 +232,12 @@ const s = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 8 },
   title: { position: 'absolute', left: 20, right: 20, zIndex: 9 },
   headWrap: { position: 'absolute', top: 0, height: HEAD },
-  head: { height: HEAD, justifyContent: 'center', gap: 2 },
+  head: { height: HEAD, justifyContent: 'center', gap: 2, paddingVertical: 10 },
+  eyebrow: { lineHeight: 16 },
+  name: { lineHeight: 28 },
+  note: { lineHeight: 20 },
   node: { alignItems: 'center', justifyContent: 'center', borderBottomWidth: 6 },
   tagWrap: { position: 'absolute', top: -36, width: 100, alignItems: 'center', zIndex: 2 },
   tag: { backgroundColor: colors.parchment, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 10 },
-  tagText: { color: colors.ink, fontWeight: '800', fontSize: 12 },
+  tagText: { color: colors.ink, fontSize: 12, lineHeight: 16 },
 });
