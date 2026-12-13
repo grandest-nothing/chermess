@@ -1,3 +1,5 @@
+import { pick } from '@/i18n';
+
 export type HermStage = {
   id: string;
   name: string;
@@ -28,39 +30,9 @@ export function hermStageForLevel(level: number | null): HermStage {
   return current;
 }
 
-// Herm talks loose: contractions, no greetings.
-const lines = {
-  welcome: [
-    "Look who's back! I was about to start talking to the rooks.",
-    "Pawns don't promote themselves. Let's go get that back rank.",
-    "I've been practicing my knight jumps. Wanna see?",
-    "I saved you a good square. Come on, let's play.",
-    "Small pawn, big plans. You in?",
-  ],
-  correct: [
-    'Nice move! I felt that in my tiny pawn heart.',
-    "That's it! Somewhere a bishop's jealous.",
-    "Clean. I'm taking notes.",
-  ],
-  wrong: [
-    "Oof, not quite. Even knights take the long way sometimes.",
-    "Close! Go again, I've got your back.",
-    "Nope, but that's how we learn. Try it again.",
-  ],
-  streak: [
-    "Day after day, square by square. That's how promotions happen.",
-  ],
-  levelUp: [
-    "Wait, am I glowing? I'm glowing!",
-  ],
-  hermes: [
-    "Level 75! I got the badge! Promotion achieved, and I didn't even cry. Much.",
-  ],
-} as const;
+export type HermLineKey = 'welcome' | 'correct' | 'wrong' | 'streak' | 'levelUp' | 'hermes';
 
-export type HermLineKey = keyof typeof lines;
-
+// Herm talks loose: contractions, no greetings. The lines live in src/i18n so they follow the chosen language.
 export function hermLine(key: HermLineKey): string {
-  const pool = lines[key];
-  return pool[Math.floor(Math.random() * pool.length)];
+  return pick(`herm.${key}`);
 }

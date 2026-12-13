@@ -42,6 +42,8 @@ export type State = {
     botPreference: number;
     showCoords: boolean;
     promotion: 'queen' | 'choose';
+    // 'auto' follows the phone or browser language (Portuguese or English).
+    language: 'auto' | 'en' | 'pt';
   };
 };
 
@@ -82,7 +84,7 @@ function initial(): State {
     solvedPuzzles: [],
     bot: { form: 0, run: 0, wins: 0, losses: 0, draws: 0, games: [] },
     stats: { testLosses: 0, puzzleLosses: 0, pvpLosses: 0 },
-    settings: { sound: true, clicks: true, botPreference: 0, showCoords: true, promotion: 'queen' },
+    settings: { sound: true, clicks: true, botPreference: 0, showCoords: true, promotion: 'queen', language: 'auto' },
   };
 }
 
