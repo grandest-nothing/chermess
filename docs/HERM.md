@@ -9,9 +9,10 @@ Short for Hermes. A small knight-in-training from the Realm of Sixty-Four who dr
 - Gets a little silly when the player is away
 
 ## Design
-Big egg-shaped dark indigo helmet head with a thin side panel line and a small knight-ear crest. Cream face opening with one big round teal-and-white eye. A wavy flame plume on top in violet to magenta. Small rounded dark purple body, tiny round hands, short chunky violet feet, a scalloped flame collar in violet and teal, and a small flame tail. The head is about 55 percent of the total height.
+A big round helmet head on a small round body. The helmet has a thin side panel line, a small knight-ear crest, a rounded face opening and a wavy flame plume. The face is dark with big glinting eyes, brows and a mouth that change with his mood. Tiny round hands, short chunky feet and a small flame tail. The head is about half of his height. The helmet traits match the logo mark.
 
-Style and generation rules are in docs/ART_STYLE.md and docs/ASSET_PROMPT.md.
+## Expressions
+Happy, excited, smug, worried, shout, sleepy, surprised, determined, wink and proud. They are drawn in src/components/art/Herm.tsx and chosen with the face prop.
 
 ## Evolution
 

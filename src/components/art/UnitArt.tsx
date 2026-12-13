@@ -59,7 +59,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Cloud x={120} y={10} s={0.7} />
         <Rect x={104} y={184} width={120} height={8} rx={3} fill={T.d} />
         {board}
-        <Herm x={2} y={50} s={0.95} rh={[108, 92]} lh={[4, 40]} />
+        <Herm x={2} y={50} s={0.95} rh={[108, 92]} lh={[4, 40]} face="excited" />
         <Spark x={60} y={26} />
         <Spark x={226} y={40} s={0.7} />
       </>
@@ -72,7 +72,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Rect x={116} y={132} width={90} height={20} rx={4} fill={T.l} />
         <Line x1={205} y1={40} x2={205} y2={100} stroke={T.m} strokeWidth={4} strokeLinecap="round" />
         <Path d="M205 40 L235 50 L205 60 Z" fill={T.l} />
-        <Herm x={118} y={34} s={0.8} rh={[112, 70]} />
+        <Herm x={116} y={26} s={0.8} rh={[112, 70]} face="proud" />
         <Spark x={30} y={110} />
         <Spark x={80} y={20} s={0.6} />
       </>
@@ -85,7 +85,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Cloud x={150} y={4} s={0.8} />
         <Rook x={112} y={44} s={1.5} />
         <Bishop x={176} y={66} s={1.4} />
-        <Herm x={0} y={36} s={0.95} rh={[100, 74]} lh={[10, 100]} />
+        <Herm x={0} y={36} s={0.95} rh={[100, 74]} lh={[10, 100]} face="wink" />
         <Spark x={30} y={24} />
       </>
     ),
@@ -96,7 +96,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Line x1={181} y1={24} x2={181} y2={2} stroke={T.m} strokeWidth={3} strokeLinecap="round" />
         <Path d="M181 2 L205 8 L181 14 Z" fill={T.l} />
         <Ladder x1={104} y1={184} x2={128} y2={56} n={7} />
-        <Herm x={80} y={74} s={0.5} r={-8} rh={[112, 70]} lh={[8, 70]} />
+        <Herm x={80} y={74} s={0.5} r={-8} rh={[112, 70]} lh={[8, 70]} face="determined" />
         <Spark x={90} y={24} s={0.7} />
         <Spark x={226} y={110} s={0.8} />
       </>
@@ -109,12 +109,12 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Spark x={90} y={20} />
         <Queen x={108} y={36} s={1.3} />
         <King x={170} y={48} s={1.15} />
-        <Herm x={0} y={46} s={0.9} rh={[98, 84]} />
+        <Herm x={0} y={46} s={0.9} rh={[98, 84]} face="surprised" />
       </>
     ),
     () => (
       <>
-        <Herm x={71} y={14} s={0.9} lh={[-2, 50]} rh={[111, 50]} />
+        <Herm x={71} y={10} s={0.9} lh={[-2, 50]} rh={[111, 50]} face="excited" />
         <BigCrown x={48} y={104} s={1.2} />
         <Spark x={30} y={50} s={1.2} />
         <Spark x={214} y={40} s={1.2} />
@@ -130,7 +130,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Cloud x={20} y={10} s={0.8} />
         <Knight x={140} y={58} s={1.7} />
         <Pawn x={98} y={118} s={1} />
-        <Herm x={0} y={50} s={0.95} rh={[96, 96]} />
+        <Herm x={0} y={50} s={0.95} rh={[96, 96]} face="happy" />
       </>
     ),
     () => (
@@ -139,7 +139,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Line x1={30} y1={118} x2={80} y2={118} stroke={T.m} strokeWidth={4} strokeLinecap="round" />
         <Line x1={10} y1={140} x2={66} y2={140} stroke={T.l} strokeWidth={4} strokeLinecap="round" />
         <Knight x={96} y={70} s={2} />
-        <Herm x={120} y={14} s={0.55} lh={[2, 80]} rh={[108, 60]} />
+        <Herm x={120} y={14} s={0.55} lh={[2, 80]} rh={[108, 60]} face="shout" />
         <Spark x={30} y={50} />
         <Spark x={216} y={40} s={0.8} />
       </G>
@@ -162,7 +162,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Line x1={207.5} y1={74} x2={224} y2={114} stroke={T.m} strokeWidth={2} />
         <Path d="M189 114 H226 Q226 128 207.5 128 Q189 128 189 114 Z" fill={T.l} />
         <Knight x={194.5} y={81} s={0.55} />
-        <Herm x={-12} y={62} s={0.85} rh={[96, 72]} />
+        <Herm x={-12} y={62} s={0.85} rh={[96, 72]} face="smug" />
         <Spark x={150} y={30} />
       </>
     ),
@@ -170,7 +170,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
       <>
         <Cloud x={14} y={14} s={0.8} />
         <CoinStack x={140} y={176} n={6} />
-        <Herm x={100} y={16} s={0.7} lh={[-4, 40]} rh={[113, 40]} />
+        <Herm x={100} y={12} s={0.7} lh={[-4, 40]} rh={[113, 40]} face="smug" />
         <Pawn x={72} y={20} s={0.5} />
         <Knight x={176} y={22} s={0.5} />
         <Spark x={40} y={110} />
@@ -188,7 +188,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Line x1={196} y1={50} x2={206} y2={34} stroke={T.l} strokeWidth={4} strokeLinecap="round" />
         <Rect x={112} y={22} width={7} height={20} rx={3.5} fill={T.l} />
         <Circle cx={115.5} cy={50} r={4} fill={T.l} />
-        <Herm x={8} y={52} lh={[6, 64]} rh={[94, 64]} />
+        <Herm x={8} y={52} lh={[6, 64]} rh={[94, 64]} face="worried" />
       </>
     ),
     () => (
@@ -196,7 +196,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <King x={118} y={4} s={2.6} />
         <Rect x={30} y={30} width={7} height={20} rx={3.5} fill={T.l} />
         <Circle cx={33.5} cy={58} r={4} fill={T.l} />
-        <Herm x={16} y={84} s={0.8} rh={[112, 80]} lh={[6, 90]} />
+        <Herm x={16} y={78} s={0.8} rh={[112, 80]} lh={[6, 90]} face="worried" />
         <Shield x={98} y={100} s={0.9} />
         <Cloud x={150} y={150} s={0.7} />
       </>
@@ -212,7 +212,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Path d="M190 64 L180 55 L194 52 Z" fill={T.l} />
         <Path d="M196 152 C180 184 138 184 122 156" stroke={T.l} strokeWidth={4} fill="none" strokeLinecap="round" />
         <Path d="M117 150 L130 152 L123 164 Z" fill={T.l} />
-        <Herm x={0} y={52} s={0.95} rh={[92, 92]} />
+        <Herm x={0} y={52} s={0.95} rh={[92, 92]} face="happy" />
       </>
     ),
     () => (
@@ -221,7 +221,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
           <Rect key={i} x={40 + i * 40} y={170 - (i + 1) * 26} width={40} height={(i + 1) * 26 + 6} fill={i % 2 ? T.m : T.l} />
         ))}
         <Pawn x={46} y={106} s={0.6} />
-        <Herm x={100} y={24} s={0.6} r={-14} lh={[-2, 40]} rh={[111, 40]} />
+        <Herm x={100} y={20} s={0.6} r={-14} lh={[-2, 40]} rh={[111, 40]} face="excited" />
         <BigCrown x={184} y={8} s={0.5} />
         <Spark x={170} y={14} />
         <Spark x={226} y={60} s={0.8} />
@@ -238,7 +238,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         </G>
         <Line x1={83} y1={30} x2={83} y2={122} stroke={T.m} strokeWidth={4} strokeLinecap="round" />
         <Path d="M85 32 L125 44 L85 58 Z" fill={T.l} />
-        <Herm x={-5} y={40} s={0.95} rh={[90, 52]} />
+        <Herm x={-5} y={40} s={0.95} rh={[90, 52]} face="proud" />
       </>
     ),
     () => (
@@ -249,7 +249,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
           </G>
         ))}
         <Ellipse2 />
-        <Herm x={36} y={44} s={0.95} lh={[-4, 40]} rh={[113, 40]} />
+        <Herm x={36} y={40} s={0.95} lh={[-4, 40]} rh={[113, 40]} face="excited" />
         <Trophy x={158} y={96} s={1.3} />
       </>
     ),
@@ -262,7 +262,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Circle cx={150} cy={90} r={48} fill={T.m} />
         <Circle cx={150} cy={90} r={48} stroke={T.l} strokeWidth={9} fill="none" />
         <Path d="M130 68 V94 Q130 104 150 104 Q170 104 170 94 V68 M150 68 V132" stroke={T.x} strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <Herm x={-6} y={52} s={0.95} rh={[100, 62]} />
+        <Herm x={-6} y={52} s={0.95} rh={[100, 62]} face="surprised" />
       </>
     ),
     () => (
@@ -270,8 +270,8 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <King x={140} y={20} s={0.6} />
         <Rook x={190} y={24} s={0.6} />
         <Fork x={172} y={104} s={1.5} />
-        <Herm x={56} y={78} s={0.9} rh={[112, 84]} />
-        <Bulb x={92} y={50} s={1.1} />
+        <Herm x={56} y={72} s={0.9} rh={[112, 84]} face="wink" />
+        <Bulb x={92} y={44} s={1.1} />
         <Spark x={30} y={40} />
       </>
     ),
@@ -291,7 +291,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
         <Line x1={198} y1={128} x2={208} y2={132} stroke={T.x} strokeWidth={3} strokeLinecap="round" />
         <Line x1={166} y1={36} x2={166} y2={96} stroke={T.m} strokeWidth={4} strokeLinecap="round" />
         <Path d="M168 36 L204 48 L168 60 Z" fill={T.l} />
-        <Herm x={0} y={42} rh={[98, 100]} />
+        <Herm x={0} y={42} rh={[98, 100]} face="determined" />
       </>
     ),
     () => (
@@ -301,7 +301,7 @@ const SCENES: (() => React.JSX.Element)[][] = [
           <Path key={i} d={`M${14 + i * 38} 18 L${36 + i * 38} 18 L${25 + i * 38} 42 Z`} fill={i % 2 ? T.m : T.l} />
         ))}
         <Knight x={134} y={62} s={1.7} />
-        <Herm x={6} y={60} s={0.9} rh={[120, 70]} />
+        <Herm x={6} y={60} s={0.9} rh={[120, 70]} face="happy" />
         <Spark x={128} y={108} s={1.8} />
       </>
     ),
