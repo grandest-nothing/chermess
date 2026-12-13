@@ -5,14 +5,21 @@ import { LOGO_PATH } from '@/assets/logo';
 export const T = { d: '#1F1240', m: '#2B1A57', l: '#3A2573', x: '#4C3590' } as const;
 
 type XY = [number, number];
-type At = { x?: number; y?: number; s?: number };
-const at = ({ x = 0, y = 0, s = 1 }: At) => `translate(${x} ${y}) scale(${s})`;
+export type At = { x?: number; y?: number; s?: number };
+export const at = ({ x = 0, y = 0, s = 1 }: At) => `translate(${x} ${y}) scale(${s})`;
 
 // Herm is built from the logo helmet mark so he always matches the brand.
-// Local size: about 109 wide and 124 tall.
-export function Herm({ lh = [4, 96], rh = [105, 96], ...p }: At & { lh?: XY; rh?: XY }) {
+// Local size: about 109 wide and 124 tall. r tilts him, flip mirrors him.
+export function Herm({
+  lh = [4, 96],
+  rh = [105, 96],
+  r = 0,
+  flip = false,
+  ...p
+}: At & { lh?: XY; rh?: XY; r?: number; flip?: boolean }) {
+  const { x = 0, y = 0, s = 1 } = p;
   return (
-    <G transform={at(p)}>
+    <G transform={`translate(${x} ${y}) scale(${s}) translate(54 62) rotate(${r}) scale(${flip ? -1 : 1} 1) translate(-54 -62)`}>
       <Path d="M84 104 C100 106 112 98 110 84 C122 96 118 116 94 122 Z" fill={T.l} />
       <Rect x={34} y={108} width={19} height={14} rx={7} fill={T.l} />
       <Rect x={57} y={108} width={19} height={14} rx={7} fill={T.l} />
@@ -97,5 +104,122 @@ export function King(p: At) {
       <Rect x={19} y={0} width={6} height={20} rx={2} fill={T.l} />
       <Rect x={14} y={5} width={16} height={6} rx={2} fill={T.l} />
     </G>
+  );
+}
+
+export function Spark(p: At) {
+  return <Path d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z" fill={T.x} transform={at(p)} />;
+}
+
+export function Cloud(p: At) {
+  return (
+    <Path d="M10 30 Q0 30 0 22 Q0 14 10 14 Q12 4 24 4 Q34 4 36 14 Q48 12 50 22 Q50 30 40 30 Z" fill={T.m} transform={at(p)} />
+  );
+}
+
+export function Moon(p: At) {
+  return <Path d="M12 -16 A18 18 0 1 0 12 16 A14 14 0 1 1 12 -16 Z" fill={T.l} transform={at(p)} />;
+}
+
+export function Tower(p: At) {
+  return (
+    <G transform={at(p)}>
+      <Rect x={8} y={30} width={44} height={120} fill={T.m} />
+      <Rect x={0} y={10} width={60} height={24} rx={3} fill={T.l} />
+      <Rect x={0} y={0} width={14} height={16} rx={2} fill={T.l} />
+      <Rect x={23} y={0} width={14} height={16} rx={2} fill={T.l} />
+      <Rect x={46} y={0} width={14} height={16} rx={2} fill={T.l} />
+      <Rect x={24} y={60} width={12} height={24} rx={6} fill={T.d} />
+      <Rect x={20} y={118} width={20} height={32} rx={10} fill={T.d} />
+    </G>
+  );
+}
+
+export function Ladder({ x1, y1, x2, y2, n = 6 }: { x1: number; y1: number; x2: number; y2: number; n?: number }) {
+  const w = 14;
+  return (
+    <G>
+      <Line x1={x1} y1={y1} x2={x2} y2={y2} stroke={T.l} strokeWidth={4} strokeLinecap="round" />
+      <Line x1={x1 + w} y1={y1} x2={x2 + w} y2={y2} stroke={T.l} strokeWidth={4} strokeLinecap="round" />
+      {Array.from({ length: n }, (_, i) => {
+        const t = (i + 1) / (n + 1);
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        return <Line key={i} x1={px} y1={py} x2={px + w} y2={py} stroke={T.m} strokeWidth={3} strokeLinecap="round" />;
+      })}
+    </G>
+  );
+}
+
+export function BigCrown(p: At) {
+  return (
+    <G transform={at(p)}>
+      <Path d="M0 70 L8 12 L36 40 L60 0 L84 40 L112 12 L120 70 Z" fill={T.l} />
+      <Rect x={0} y={58} width={120} height={12} rx={4} fill={T.m} />
+      <Circle cx={8} cy={10} r={7} fill={T.l} />
+      <Circle cx={60} cy={-2} r={7} fill={T.l} />
+      <Circle cx={112} cy={10} r={7} fill={T.l} />
+    </G>
+  );
+}
+
+export function Shield(p: At) {
+  return (
+    <G transform={at(p)}>
+      <Path d="M0 0 H44 V34 C44 56 28 66 22 70 C16 66 0 56 0 34 Z" fill={T.l} />
+      <Path d="M22 8 V60 M6 28 H38" stroke={T.m} strokeWidth={4} strokeLinecap="round" fill="none" />
+    </G>
+  );
+}
+
+export function CoinStack({ x = 0, y = 0, n = 5 }: { x?: number; y?: number; n?: number }) {
+  return (
+    <G transform={`translate(${x} ${y})`}>
+      <Ellipse cx={0} cy={6} rx={34} ry={10} fill={T.m} />
+      {Array.from({ length: n }, (_, i) => (
+        <G key={i}>
+          <Rect x={-34} y={-i * 12 - 6} width={68} height={12} fill={T.m} />
+          <Ellipse cx={0} cy={-i * 12 - 6} rx={34} ry={10} fill={T.l} />
+        </G>
+      ))}
+      <Ellipse cx={0} cy={-(n - 1) * 12 - 6} rx={20} ry={5} fill={T.m} />
+    </G>
+  );
+}
+
+export function Trophy(p: At) {
+  return (
+    <G transform={at(p)}>
+      <Path d="M10 0 H50 V26 C50 40 38 48 30 48 C22 48 10 40 10 26 Z" fill={T.l} />
+      <Path d="M10 6 H0 V16 C0 24 6 28 12 28 M50 6 H60 V16 C60 24 54 28 48 28" stroke={T.l} strokeWidth={4} fill="none" />
+      <Rect x={24} y={48} width={12} height={12} fill={T.m} />
+      <Rect x={14} y={60} width={32} height={8} rx={3} fill={T.l} />
+    </G>
+  );
+}
+
+export function Bulb(p: At) {
+  return (
+    <G transform={at(p)}>
+      <Circle cx={0} cy={0} r={12} fill={T.l} />
+      <Rect x={-5} y={10} width={10} height={8} rx={2} fill={T.m} />
+      <Line x1={-18} y1={-10} x2={-25} y2={-15} stroke={T.l} strokeWidth={3} strokeLinecap="round" />
+      <Line x1={0} y1={-18} x2={0} y2={-27} stroke={T.l} strokeWidth={3} strokeLinecap="round" />
+      <Line x1={18} y1={-10} x2={25} y2={-15} stroke={T.l} strokeWidth={3} strokeLinecap="round" />
+    </G>
+  );
+}
+
+export function Fork(p: At) {
+  return (
+    <Path
+      d="M-16 -30 V0 Q-16 8 0 8 Q16 8 16 0 V-30 M0 -34 V8 M0 8 V60"
+      stroke={T.l}
+      strokeWidth={4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+      transform={at(p)}
+    />
   );
 }
