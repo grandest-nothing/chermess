@@ -18,17 +18,18 @@ export default function Home() {
   const stage = hermStageForLevel(demo.level);
   const [line] = useState(() => hermLine('welcome'));
   const unit = Math.floor(firstOpenNode() / 10);
+  const header = (
+    <Reveal index={0} style={s.top}>
+      <Logo size={48} />
+      <Text style={[ui.h1, { flex: 1 }]}>Chermess</Text>
+      <View style={s.chip}>
+        <FlameIcon size={18} color={colors.amber} />
+        <Text style={s.chipText}>{demo.streak}</Text>
+      </View>
+    </Reveal>
+  );
   return (
-    <Page>
-      <Reveal index={0} style={s.top}>
-        <Logo size={48} />
-        <Text style={[ui.h1, { flex: 1 }]}>Chermess</Text>
-        <View style={s.chip}>
-          <FlameIcon size={18} color={colors.amber} />
-          <Text style={s.chipText}>{demo.streak}</Text>
-        </View>
-      </Reveal>
-
+    <Page header={header} topExtra={56}>
       <Reveal index={1}>
         <View style={ui.bubble}>
           <Text style={ui.eyebrow}>HERM</Text>

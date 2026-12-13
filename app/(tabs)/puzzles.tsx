@@ -16,13 +16,14 @@ export default function Puzzles() {
   const today = dailyPuzzle();
   const todayIdx = (new Date().getDay() + 6) % 7;
   const dateText = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  const header = (
+    <Reveal index={0}>
+      <Text style={ui.h1}>Puzzles</Text>
+      <Text style={ui.muted}>{dateText}</Text>
+    </Reveal>
+  );
   return (
-    <Page>
-      <Reveal index={0}>
-        <Text style={ui.h1}>Puzzles</Text>
-        <Text style={ui.muted}>{dateText}</Text>
-      </Reveal>
-
+    <Page header={header} topExtra={58}>
       <Reveal index={1}>
         <PressableScale style={[ui.card, s.daily]} onPress={() => router.push({ pathname: '/puzzle', params: { id: today.id } })}>
           <Text style={ui.eyebrow}>DAILY PUZZLE</Text>

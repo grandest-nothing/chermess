@@ -95,12 +95,14 @@ export default function Scoreboard() {
     x.value = withSpring((i * w) / 2, motion.slide);
   };
   const onLayout = (e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width);
+  const header = (
+    <Reveal index={0}>
+      <Text style={ui.h1}>Scoreboard</Text>
+      <Text style={ui.muted}>Sample players until accounts are connected</Text>
+    </Reveal>
+  );
   return (
-    <Page>
-      <Reveal index={0}>
-        <Text style={ui.h1}>Scoreboard</Text>
-        <Text style={ui.muted}>Sample players until accounts are connected</Text>
-      </Reveal>
+    <Page header={header} topExtra={58}>
       <Reveal index={1}>
         <View style={s.seg} onLayout={onLayout}>
           {w > 0 ? <Animated.View style={[s.segPill, { width: w / 2 - 8 }, pill]} /> : null}
