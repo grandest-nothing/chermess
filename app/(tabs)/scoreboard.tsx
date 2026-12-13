@@ -11,8 +11,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Page } from '@/components/ui/Page';
 import { Reveal } from '@/components/ui/Reveal';
-import { allTime, weekly, type Player } from '@/content/sampleBoard';
-import { useStore } from '@/lib/store';
+import { allTime, monthlyPvp, weekly, type Player } from '@/content/sampleBoard';
+import { monthKey, useStore } from '@/lib/store';
 import { colors } from '@/theme/colors';
 import { motion } from '@/theme/motion';
 import { ui } from '@/theme/ui';
@@ -84,37 +84,45 @@ function List({ data }: { data: Player[] }) {
   );
 }
 
-const MODES = ['This week', 'All time'];
+const MODES = ['Week', 'All time', 'PvP month'];
+const NOTES = [
+  'XP from lessons, puzzles and games this week (Monday to Sunday).',
+  'All the XP you have ever earned.',
+  'Only XP won in player-versus-player games this month. Online play opens after Unit 10.',
+];
 
 export default function Scoreboard() {
   const [mode, setMode] = useState(0);
   const name = useStore((st) => st.profile.name);
   const xp = useStore((st) => st.xp);
   const weekXp = useStore((st) => st.week.xp);
+  const pvp = useStore((st) => st.pvp);
+  const pvpXp = pvp.month === monthKey() ? pvp.xp : 0;
   // Your row is real; the other names are samples until online leaderboards exist.
-  const data = useMemo(
-    () => [...(mode === 0 ? weekly : allTime), { name, xp: mode === 0 ? weekXp : xp, you: true }],
-    [mode, name, xp, weekXp],
-  );
+  const data = useMemo(() => {
+    const base = mode === 0 ? weekly : mode === 1 ? allTime : monthlyPvp;
+    const mine = mode === 0 ? weekXp : mode === 1 ? xp : pvpXp;
+    return [...base, { name, xp: mine, you: true }];
+  }, [mode, name, xp, weekXp, pvpXp]);
   const [w, setW] = useState(0);
   const x = useSharedValue(0);
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const pick = (i: number) => {
     setMode(i);
-    x.value = withSpring((i * w) / 2, motion.slide);
+    x.value = withSpring((i * (w - 8)) / MODES.length, motion.slide);
   };
   const onLayout = (e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width);
   const header = (
     <Reveal index={0}>
       <Text style={ui.h1}>Scoreboard</Text>
-      <Text style={ui.muted}>Your XP is real. Other players are samples until online play opens.</Text>
+      <Text style={ui.muted}>{NOTES[mode]} Other players are samples for now.</Text>
     </Reveal>
   );
   return (
-    <Page header={header} topExtra={58}>
+    <Page header={header} topExtra={80}>
       <Reveal index={1}>
         <View style={s.seg} onLayout={onLayout}>
-          {w > 0 ? <Animated.View style={[s.segPill, { width: w / 2 - 8 }, pill]} /> : null}
+          {w > 0 ? <Animated.View style={[s.segPill, { width: (w - 8) / MODES.length }, pill]} /> : null}
           {MODES.map((m, i) => (
             <Pressable key={m} style={s.segItem} onPress={() => pick(i)}>
               <Text style={[s.segText, mode === i && { color: colors.parchment }]}>{m}</Text>
