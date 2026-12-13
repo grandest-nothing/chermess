@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -6,7 +6,7 @@ import { Board } from '@/components/board/Board';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { dailyPuzzle, puzzleById } from '@/content/puzzles';
 import { hermLine } from '@/content/herm';
-import { solvePuzzle, useStore } from '@/lib/store';
+import { recordLoss, solvePuzzle, useStore } from '@/lib/store';
 import { useChessGame } from '@/lib/useChessGame';
 import { leave } from '@/lib/nav';
 import { useTopInset } from '@/lib/useTopInset';
@@ -29,6 +29,29 @@ export default function PuzzleScreen() {
   const coords = useStore((st) => st.settings.showCoords);
   const [earned, setEarned] = useState(0);
   const [line, setLine] = useState('');
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
+
+  // Leaving an unsolved puzzle counts as a loss. It asks for a second tap first.
+  const onBack = () => {
+    if (phase !== 'solved') {
+      if (!leaving) {
+        setLeaving(true);
+        if (leaveTimer.current) clearTimeout(leaveTimer.current);
+        leaveTimer.current = setTimeout(() => setLeaving(false), 4000);
+        return;
+      }
+      recordLoss('puzzle');
+    }
+    leave('/puzzles');
+  };
 
   const key = game.lastMove ? `${game.lastMove.from}${game.lastMove.to}` : null;
   useEffect(() => {
@@ -37,6 +60,7 @@ export default function PuzzleScreen() {
       const { firstTime } = solvePuzzle(puzzle.id, PUZZLE_XP);
       setEarned(firstTime ? PUZZLE_XP : 0);
       setPhase('solved');
+      setLeaving(false);
       setLine(hermLine('correct'));
       return;
     }
@@ -68,20 +92,23 @@ export default function PuzzleScreen() {
           </PressableScale>
         </Animated.View>
       ) : (
-        <View style={[s.row, s.wide]}>
-          <PressableScale style={[ui.button, ui.secondary, { flex: 1 }]} onPress={() => leave('/puzzles')}>
-            <Text style={ui.buttonText}>Back</Text>
-          </PressableScale>
-          <PressableScale
-            style={[ui.button, ui.secondary, { flex: 1 }]}
-            onPress={() => {
-              game.reset();
-              setPhase('idle');
-            }}
-          >
-            <Text style={ui.buttonText}>Reset</Text>
-          </PressableScale>
-        </View>
+        <>
+          {leaving ? <Text style={[ui.muted, s.wide, { textAlign: 'center' }]}>Leaving now counts as a loss. Tap again to leave, or keep trying.</Text> : null}
+          <View style={[s.row, s.wide]}>
+            <PressableScale style={[ui.button, leaving ? s.danger : ui.secondary, { flex: 1 }]} onPress={onBack}>
+              <Text style={ui.buttonText}>{leaving ? 'Leave (loss)' : 'Back'}</Text>
+            </PressableScale>
+            <PressableScale
+              style={[ui.button, ui.secondary, { flex: 1 }]}
+              onPress={() => {
+                game.reset();
+                setPhase('idle');
+              }}
+            >
+              <Text style={ui.buttonText}>Reset</Text>
+            </PressableScale>
+          </View>
+        </>
       )}
     </View>
   );
@@ -92,4 +119,5 @@ const s = StyleSheet.create({
   wide: { width: '100%', maxWidth: 560 },
   row: { flexDirection: 'row', gap: 12 },
   solved: { gap: 12 },
+  danger: { backgroundColor: '#C9374B', borderBottomColor: '#8A2231' },
 });

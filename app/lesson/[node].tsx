@@ -11,7 +11,7 @@ import { XP } from '@/config/xp';
 import { section1 } from '@/content/section1';
 import type { Exercise } from '@/content/types';
 import { hermLine } from '@/content/herm';
-import { completeNode, REPLAYS_PER_DAY } from '@/lib/store';
+import { completeNode, recordLoss, REPLAYS_PER_DAY } from '@/lib/store';
 import { leave } from '@/lib/nav';
 import { useTopInset } from '@/lib/useTopInset';
 import { colors } from '@/theme/colors';
@@ -54,6 +54,8 @@ export default function LessonScreen() {
   const [hint, setHint] = useState(false);
   const [line, setLine] = useState<{ text: string; face: Face; tone: 'plain' | 'good' | 'bad' } | null>(null);
   const [say, setSay] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const missed = useRef(new Set<number>());
   const [reward, setReward] = useState<{ xp: number; score: number; first: boolean; left: number } | null>(null);
 
@@ -66,6 +68,13 @@ export default function LessonScreen() {
     setSay(null);
   }, [idx, run]);
 
+  useEffect(
+    () => () => {
+      if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
+
   if (!lesson || !ex) {
     return (
       <View style={[s.screen, { paddingTop: top }]}>
@@ -76,6 +85,20 @@ export default function LessonScreen() {
       </View>
     );
   }
+
+  // Leaving a unit test half way counts as a lost test. It asks for a second tap first.
+  const onClose = () => {
+    if (isTest && phase !== 'end' && phase !== 'out') {
+      if (!leaving) {
+        setLeaving(true);
+        if (leaveTimer.current) clearTimeout(leaveTimer.current);
+        leaveTimer.current = setTimeout(() => setLeaving(false), 4000);
+        return;
+      }
+      recordLoss('test');
+    }
+    leave('/learn');
+  };
 
   const finishLesson = () => {
     const score = graded ? Math.round(((graded - missed.current.size) / graded) * 100) : 100;
@@ -99,7 +122,10 @@ export default function LessonScreen() {
     if (isTest) {
       const left = hearts - 1;
       setHearts(left);
-      if (left <= 0) setPhase('out');
+      if (left <= 0) {
+        recordLoss('test');
+        setPhase('out');
+      }
     }
   };
 
@@ -112,6 +138,7 @@ export default function LessonScreen() {
     missed.current = new Set();
     setHearts(HEARTS);
     setIdx(0);
+    setLeaving(false);
     setPhase('work');
     setRun((r) => r + 1);
   };
@@ -172,9 +199,9 @@ export default function LessonScreen() {
   return (
     <View style={[s.screen, { paddingTop: top }]}>
       <View style={[s.header, { width: w }]}>
-        <PressableScale onPress={() => leave('/learn')} style={s.close}>
+        <PressableScale onPress={onClose} style={s.close}>
           <Svg width={18} height={18} viewBox="0 0 18 18">
-            <Path d="M3 3l12 12M15 3L3 15" stroke={colors.muted} strokeWidth={3} strokeLinecap="round" />
+            <Path d="M3 3l12 12M15 3L3 15" stroke={leaving ? '#F05A6E' : colors.muted} strokeWidth={3} strokeLinecap="round" />
           </Svg>
         </PressableScale>
         <View style={s.track}>
@@ -188,6 +215,11 @@ export default function LessonScreen() {
           </View>
         ) : null}
       </View>
+      {leaving ? (
+        <View style={[ui.card, s.leaveNote, { width: w }]}>
+          <Text style={ui.muted}>Leaving a test counts as a loss. Tap the X again to leave, or keep going.</Text>
+        </View>
+      ) : null}
 
       <ScrollView style={{ alignSelf: 'stretch' }} contentContainerStyle={[s.body, { width: w }]} showsVerticalScrollIndicator={false}>
         {ex.kind === 'info' ? <Text style={[ui.h1, s.infoTitle]}>{ex.title}</Text> : null}
@@ -240,6 +272,7 @@ const s = StyleSheet.create({
   track: { flex: 1, height: 14, borderRadius: 7, backgroundColor: colors.surface, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 7, backgroundColor: colors.success },
   hearts: { flexDirection: 'row', gap: 4 },
+  leaveNote: { paddingVertical: 10, marginTop: 4 },
   body: { alignSelf: 'center', gap: 14, paddingTop: 12, paddingBottom: 20 },
   infoTitle: { textAlign: 'center' },
   hint: { gap: 4, paddingVertical: 12 },
