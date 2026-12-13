@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { Logo } from '@/components/brand/Logo';
 import { FlameIcon, PlayIcon } from '@/components/nav/icons';
@@ -14,7 +14,12 @@ import { firstOpenNode } from '@/lib/progress';
 import { colors } from '@/theme/colors';
 import { ui } from '@/theme/ui';
 
+const GAP = 12;
+const LIP = 8;
+
 export default function Home() {
+  const { width } = useWindowDimensions();
+  const side = Math.floor((Math.min(width, 560) - 32 - GAP) / 2);
   const stage = hermStageForLevel(demo.level);
   const [line] = useState(() => hermLine('welcome'));
   const unit = Math.floor(firstOpenNode() / 10);
@@ -44,11 +49,11 @@ export default function Home() {
   return (
     <Page header={header} topExtra={68} footer={footer} footerExtra={132}>
       <Reveal index={1} style={s.row}>
-        <View style={[ui.bubble, s.phrase]}>
+        <View style={[ui.bubble, s.col, s.phrase]}>
           <Text style={ui.eyebrow}>HERM</Text>
           <Text style={s.phraseText}>{line}</Text>
         </View>
-        <View style={[ui.card, s.streak]}>
+        <View style={[ui.card, s.col, s.streak]}>
           <FlameIcon size={46} color={colors.amber} />
           <Text style={s.streakNum}>{demo.streak}</Text>
           <Text style={s.streakLabel}>DAY STREAK</Text>
@@ -56,12 +61,12 @@ export default function Home() {
       </Reveal>
 
       <Reveal index={2} style={s.row}>
-        <View style={[ui.card, s.square, s.goal]}>
+        <View style={[ui.card, s.col, s.goal, { height: side }]}>
           <Ring progress={demo.goalDone / demo.goalTotal} size={84} stroke={10} />
           <Text style={ui.h2}>Daily goal</Text>
           <Text style={[ui.muted, s.center]}>{demo.goalDone} of {demo.goalTotal} lessons</Text>
         </View>
-        <PressableScale containerStyle={s.squareBox} style={[ui.card, s.cont]} onPress={() => router.navigate('/learn')}>
+        <PressableScale containerStyle={[s.col, { height: side }]} style={[ui.card, s.cont]} onPress={() => router.navigate('/learn')}>
           <View>
             <Text style={ui.eyebrow}>CONTINUE</Text>
             <Text style={s.contUnit}>UNIT {unit + 1}</Text>
@@ -82,14 +87,13 @@ const s = StyleSheet.create({
   name: { fontSize: 26, lineHeight: 30, letterSpacing: 1 },
   lvlRow: { flexDirection: 'row', justifyContent: 'space-between' },
   lvl: { color: colors.muted, fontSize: 11, letterSpacing: 0.6 },
-  row: { flexDirection: 'row', alignItems: 'stretch', gap: 12 },
-  phrase: { flex: 1, justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'stretch', gap: GAP },
+  col: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
+  phrase: { justifyContent: 'center', marginBottom: LIP },
   phraseText: { color: colors.parchment, fontSize: 15 },
-  streak: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  streak: { alignItems: 'center', justifyContent: 'center', gap: 2 },
   streakNum: { color: colors.amber, fontSize: 44, lineHeight: 48 },
   streakLabel: { color: colors.muted, fontSize: 11, letterSpacing: 0.8 },
-  square: { flex: 1, aspectRatio: 1 },
-  squareBox: { flex: 1, aspectRatio: 1 },
   goal: { alignItems: 'center', justifyContent: 'center', gap: 4 },
   center: { textAlign: 'center' },
   cont: { justifyContent: 'space-between' },
