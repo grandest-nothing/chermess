@@ -11,7 +11,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Page } from '@/components/ui/Page';
 import { Reveal } from '@/components/ui/Reveal';
-import { allTime, weekly, type Player } from '@/content/demo';
+import { allTime, weekly, type Player } from '@/content/sampleBoard';
+import { useStore } from '@/lib/store';
 import { colors } from '@/theme/colors';
 import { motion } from '@/theme/motion';
 import { ui } from '@/theme/ui';
@@ -70,7 +71,7 @@ function List({ data }: { data: Player[] }) {
         </View>
       </Reveal>
       {sorted.slice(3).map((p, i) => (
-        <Reveal key={p.name} index={i + 1} from={14}>
+        <Reveal key={`${p.name}-${i}`} index={i + 1} from={14}>
           <View style={[ui.card, s.row, p.you && s.you]}>
             <Text style={s.rank}>{i + 4}</Text>
             <Avatar name={p.name} size={40} you={p.you} />
@@ -87,6 +88,14 @@ const MODES = ['This week', 'All time'];
 
 export default function Scoreboard() {
   const [mode, setMode] = useState(0);
+  const name = useStore((st) => st.profile.name);
+  const xp = useStore((st) => st.xp);
+  const weekXp = useStore((st) => st.week.xp);
+  // Your row is real; the other names are samples until online leaderboards exist.
+  const data = useMemo(
+    () => [...(mode === 0 ? weekly : allTime), { name, xp: mode === 0 ? weekXp : xp, you: true }],
+    [mode, name, xp, weekXp],
+  );
   const [w, setW] = useState(0);
   const x = useSharedValue(0);
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
@@ -98,7 +107,7 @@ export default function Scoreboard() {
   const header = (
     <Reveal index={0}>
       <Text style={ui.h1}>Scoreboard</Text>
-      <Text style={ui.muted}>Sample players until accounts are connected</Text>
+      <Text style={ui.muted}>Your XP is real. Other players are samples until online play opens.</Text>
     </Reveal>
   );
   return (
@@ -114,7 +123,7 @@ export default function Scoreboard() {
         </View>
       </Reveal>
       <View key={mode}>
-        <List data={mode === 0 ? weekly : allTime} />
+        <List data={data} />
       </View>
     </Page>
   );

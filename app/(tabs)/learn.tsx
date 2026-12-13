@@ -19,7 +19,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Reveal } from '@/components/ui/Reveal';
 import { TopGlass } from '@/components/ui/TopGlass';
 import { section1Units, sectionNames } from '@/content/sections';
-import { firstOpenNode, isDone, lessonsDone, nodeInfo, unitUnlocked, type NodeInfo } from '@/lib/progress';
+import { useProgress, type NodeInfo, type Progress } from '@/lib/progress';
 import { useTopInset } from '@/lib/useTopInset';
 import { colors } from '@/theme/colors';
 import { TAB_BAR_HEIGHT, TAB_FLOAT } from '@/theme/motion';
@@ -28,10 +28,12 @@ import { ui } from '@/theme/ui';
 const ROW = 96;
 const HEAD = 104;
 const GAP = 16;
-const PATH_H = ROW * 10;
+// Room above the first node so its bobbing tag never slides under the unit card.
+const LEAD = 36;
+const PATH_H = LEAD + ROW * 10;
 const BLOCK = HEAD + 8 + PATH_H + GAP;
 
-function Node({ x, y, test, info }: { x: number; y: number; test: boolean; info: NodeInfo }) {
+function Node({ x, y, test, info, node }: { x: number; y: number; test: boolean; info: NodeInfo; node: number }) {
   const { status, tag } = info;
   const size = test ? 80 : 68;
   const pulse = useSharedValue(0);
@@ -61,7 +63,7 @@ function Node({ x, y, test, info }: { x: number; y: number; test: boolean; info:
       );
       return;
     }
-    router.push('/play');
+    router.push(`/lesson/${node}`);
   };
 
   return (
@@ -100,12 +102,13 @@ function pathD(pts: { x: number; y: number }[]) {
   return d;
 }
 
-function UnitBody({ unit, width, offset, scrollY }: { unit: number; width: number; offset: number; scrollY: SharedValue<number> }) {
+function UnitBody({ unit, width, offset, scrollY, progress }: { unit: number; width: number; offset: number; scrollY: SharedValue<number>; progress: Progress }) {
+  const { isDone, nodeInfo } = progress;
   const amp = Math.min(70, width * 0.2);
   const first = unit * 10;
   const pts = Array.from({ length: 10 }, (_, i) => ({
     x: width / 2 + Math.sin((first + i) * 0.85) * amp,
-    y: ROW / 2 + i * ROW,
+    y: LEAD + ROW / 2 + i * ROW,
   }));
   let lead = 0;
   while (lead < 10 && isDone(first + lead)) lead++;
@@ -121,7 +124,7 @@ function UnitBody({ unit, width, offset, scrollY }: { unit: number; width: numbe
           ) : null}
         </Svg>
         {pts.map((p, i) => (
-          <Node key={i} x={p.x} y={p.y} test={i === 9} info={nodeInfo(first + i)} />
+          <Node key={i} node={first + i} x={p.x} y={p.y} test={i === 9} info={nodeInfo(first + i)} />
         ))}
       </View>
     </View>
@@ -135,7 +138,9 @@ function UnitHeader({
   top,
   stickY,
   scrollY,
+  progress,
 }: {
+  progress: Progress;
   unit: number;
   width: number;
   left: number;
@@ -149,6 +154,7 @@ function UnitHeader({
     if (unit < 9) t = Math.min(t, natural + BLOCK - HEAD - 10);
     return { transform: [{ translateY: t }] };
   });
+  const { isDone, lessonsDone, unitUnlocked } = progress;
   const first = unit * 10;
   const note = !unitUnlocked(unit)
     ? `Locked. Pass the Unit ${unit} test to open it.`
@@ -175,6 +181,7 @@ export default function Learn() {
   const w = Math.min(width - 32, 520);
   const left = (width - w) / 2;
   const stickY = topInset + 64;
+  const progress = useProgress();
   const scrollY = useSharedValue(0);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -182,10 +189,12 @@ export default function Learn() {
   });
 
   useEffect(() => {
-    const g = firstOpenNode();
-    const y = Math.max(0, Math.floor(g / 10) * BLOCK + HEAD + 8 + (g % 10) * ROW - 220);
+    const g = progress.firstOpenNode();
+    const y = Math.max(0, Math.floor(g / 10) * BLOCK + HEAD + 8 + LEAD + (g % 10) * ROW - 220);
     const t = setTimeout(() => ref.current?.scrollTo({ y, animated: true }), 450);
     return () => clearTimeout(t);
+    // Scroll once on open, not on every progress change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 
   return (
@@ -207,7 +216,7 @@ export default function Learn() {
           }}
         >
           {UNITS.map((u) => (
-            <UnitBody key={u} unit={u} width={w} offset={stickY + u * BLOCK + HEAD + 8} scrollY={scrollY} />
+            <UnitBody key={u} progress={progress} unit={u} width={w} offset={stickY + u * BLOCK + HEAD + 8} scrollY={scrollY} />
           ))}
         </Animated.ScrollView>
       </Reveal>
@@ -216,7 +225,7 @@ export default function Learn() {
 
       <View pointerEvents="none" style={s.overlay}>
         {UNITS.map((u) => (
-          <UnitHeader key={u} unit={u} width={w} left={left} top={stickY + u * BLOCK} stickY={stickY} scrollY={scrollY} />
+          <UnitHeader key={u} progress={progress} unit={u} width={w} left={left} top={stickY + u * BLOCK} stickY={stickY} scrollY={scrollY} />
         ))}
       </View>
 

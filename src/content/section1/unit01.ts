@@ -1,0 +1,108 @@
+import { choice, info, L, START, tap } from '../build';
+import type { Unit } from '../types';
+
+const E = '8/8/8/8/8/8/8/8 w - - 0 1';
+const file = (f: string) => [1, 2, 3, 4, 5, 6, 7, 8].map((r) => f + r);
+const rank = (r: number) => 'abcdefgh'.split('').map((f) => f + r);
+
+export const unit01: Unit = {
+  title: 'Meet the board',
+  lessons: [
+    L(
+      'The battlefield',
+      info('64 squares', 'A chessboard has 8 rows and 8 columns: 64 squares, light and dark taking turns.', E),
+      choice('How many squares are on a chessboard?', ['32', '64', '100'], 1, 'Eight rows of eight squares.'),
+      info('Light on the right', "Each player has a light square in their bottom-right corner. Say it with me: light on the right.", E, ['h1']),
+      tap('Tap the bottom-right corner square.', ['h1'], "You're White, at the bottom. Look at the corner on your right.", E),
+      tap('Tap the bottom-left corner square.', ['a1'], 'Same row, other end.', E),
+      choice('What color is the bottom-right corner?', ['Light', 'Dark'], 0, 'Light on the right!', { verify: { color: 'h1' } }),
+      tap('Tap the top-left corner square.', ['a8'], "That's the far corner on your left side.", E),
+    ),
+    L(
+      'Files',
+      info('Files', "Columns are called files. They're named with letters, a to h, from White's left to right.", E, file('e')),
+      tap('Tap any square on the e-file.', file('e'), 'Count letters from the left: a, b, c, d, e.', E),
+      tap('Tap any square on the a-file.', file('a'), 'The a-file is the column on your far left.', E),
+      tap('Tap any square on the h-file.', file('h'), 'The h-file is the column on your far right.', E),
+      choice('How many files does the board have?', ['6', '8', '10'], 1, 'One for each letter from a to h.'),
+      tap('Tap any square on the c-file.', file('c'), 'a, b, c: the third column from the left.', E),
+    ),
+    L(
+      'Ranks',
+      info('Ranks', "Rows are called ranks. They're numbered 1 to 8, starting from White's side.", E, rank(1)),
+      tap('Tap any square on rank 1.', rank(1), 'Rank 1 is the row closest to you.', E),
+      tap('Tap any square on rank 8.', rank(8), 'Rank 8 is the row farthest from you.', E),
+      tap('Tap any square on rank 4.', rank(4), 'Count up from the bottom: 1, 2, 3, 4.', E),
+      choice("White's pieces start on which ranks?", ['1 and 2', '7 and 8', '4 and 5'], 0, 'White starts close to you, at the bottom.'),
+      tap('Tap any square on rank 6.', rank(6), 'Two rows down from the top.', E),
+    ),
+    L(
+      'Square names',
+      info('Every square has a name', 'File letter first, then rank number. The square on the e-file and rank 4 is e4.', E, ['e4']),
+      tap('Tap e4.', ['e4'], 'Find the e-file, then go up to rank 4.', E),
+      tap('Tap d5.', ['d5'], 'The d-file, rank 5. Right next to the center.', E),
+      tap('Tap a8.', ['a8'], 'The a-file all the way up to rank 8.', E),
+      tap('Tap g7.', ['g7'], 'Second column from the right, second row from the top.', E),
+      tap('Tap b2.', ['b2'], 'Second column, second row.', E),
+      tap('Tap f3.', ['f3'], 'The f-file, rank 3.', E),
+    ),
+    L(
+      'Light and dark',
+      info('Two colors', 'a1 is dark. Every step along a rank or a file changes the color.', E, ['a1']),
+      choice('What color is e4?', ['Light', 'Dark'], 0, 'Start from a1 (dark) and count steps.', { verify: { color: 'e4' } }),
+      choice('What color is d4?', ['Light', 'Dark'], 1, 'd4 sits right next to e4, so it has the other color.', { verify: { color: 'd4' } }),
+      choice('Moving diagonally, the square color...', ['Stays the same', 'Always changes'], 0, 'Diagonals are one color all the way.'),
+      tap('Tap any dark square on rank 1.', ['a1', 'c1', 'e1', 'g1'], 'a1 is dark, then every second square.', E),
+      choice('What color is h8?', ['Light', 'Dark'], 1, 'It sits on the same long diagonal as a1.', { verify: { color: 'h8' } }),
+    ),
+    L(
+      'The back rank',
+      info('Where the pieces live', 'Rooks in the corners, then knights, then bishops. The queen and king take the middle.', START),
+      tap('Tap the white king.', ['e1'], 'He wears the cross on top, on the e-file.', START),
+      tap('Tap the white queen.', ['d1'], 'She stands next to the king, on the d-file.', START),
+      tap('Tap both white rooks.', ['a1', 'h1'], 'Rooks guard the corners.', START, { all: true }),
+      tap('Tap both white knights.', ['b1', 'g1'], 'Knights stand next to the rooks.', START, { all: true }),
+      tap('Tap the black king.', ['e8'], 'Kings face each other on the e-file.', START),
+    ),
+    L(
+      "Pawns and the queen's color",
+      info('A wall of pawns', 'Eight pawns stand in front of the other pieces, on rank 2 for White and rank 7 for Black.', START),
+      choice("Which rank do White's pawns start on?", ['1', '2', '7'], 1, 'Right in front of the white pieces.'),
+      choice("Which rank do Black's pawns start on?", ['2', '6', '7'], 2, 'Right in front of the black pieces.'),
+      info('Queen on her color', 'The white queen starts on a light square, the black queen on a dark one.', START, ['d1', 'd8']),
+      tap('Tap the black queen.', ['d8'], 'Across from the white queen, on her own color.', START),
+      choice('The white queen starts on...', ['A light square', 'A dark square'], 0, 'Queen on her color: white queen, light square.', { verify: { color: 'd1' } }),
+    ),
+    L(
+      'Setup check',
+      choice('Which piece starts in the corners?', ['Rook', 'Knight', 'Bishop'], 0, 'They look like little castle towers.'),
+      choice('Which pieces stand next to the rooks?', ['Knights', 'Bishops', 'Pawns'], 0, 'The horses!'),
+      tap('Tap both white bishops.', ['c1', 'f1'], 'Bishops stand between the knights and the royal couple.', START, { all: true }),
+      tap('Tap both black knights.', ['b8', 'g8'], 'Same spots as the white knights, on the other side.', START, { all: true }),
+      choice('The kings start on which file?', ['d', 'e', 'f'], 1, 'The queen takes d, the king takes e.'),
+    ),
+    L(
+      'Board review',
+      tap('Tap c6.', ['c6'], 'The c-file, rank 6.', E),
+      tap('Tap any square on the h-file.', file('h'), 'The column on the far right.', E),
+      choice('What color is f5?', ['Light', 'Dark'], 0, 'Count from a1, or find a nearby square you know.', { verify: { color: 'f5' } }),
+      tap('Tap both black rooks.', ['a8', 'h8'], 'The top corners.', START, { all: true }),
+      choice('Rows on the board are called...', ['Files', 'Ranks', 'Diagonals'], 1, 'Files go up, ranks go across.'),
+      tap('Tap h5.', ['h5'], 'The far right file, rank 5.', E),
+    ),
+  ],
+  test: L(
+    'Unit 1 test',
+    tap('Tap b3.', ['b3'], 'The b-file, rank 3.', E),
+    tap('Tap g6.', ['g6'], 'The g-file, rank 6.', E),
+    choice('How many files are there?', ['8', '9', '64'], 0, 'a to h.'),
+    choice('What color is c3?', ['Light', 'Dark'], 1, 'c3 is on the long diagonal with a1.', { verify: { color: 'c3' } }),
+    tap('Tap the white queen.', ['d1'], 'Queen on her color.', START),
+    tap('Tap both white rooks.', ['a1', 'h1'], 'The corners.', START, { all: true }),
+    choice('The light corner square goes...', ['Bottom right', 'Bottom left'], 0, 'Light on the right.'),
+    choice("Black's pawns start on rank...", ['2', '7', '8'], 1, 'In front of the black pieces.'),
+    tap('Tap any square on rank 5.', rank(5), 'Count up from the bottom.', E),
+    choice('Which of these is a square name?', ['e4', '4e', 'E-4'], 0, 'Letter first, then number.'),
+    tap('Tap the black king.', ['e8'], 'Across from the white king.', START),
+  ),
+};

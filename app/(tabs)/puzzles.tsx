@@ -5,7 +5,7 @@ import { MiniBoard } from '@/components/puzzle/MiniBoard';
 import { Page } from '@/components/ui/Page';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Reveal } from '@/components/ui/Reveal';
-import { demo } from '@/content/demo';
+import { dayKey, useStore } from '@/lib/store';
 import { dailyPuzzle, puzzles } from '@/content/puzzles';
 import { colors } from '@/theme/colors';
 import { ui } from '@/theme/ui';
@@ -15,6 +15,15 @@ const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 export default function Puzzles() {
   const today = dailyPuzzle();
   const todayIdx = (new Date().getDay() + 6) % 7;
+  const streak = useStore((st) => st.streak.count);
+  const activeDays = useStore((st) => st.activeDays);
+  const solved = useStore((st) => st.solvedPuzzles);
+  // Days of this week (Monday first) with any lesson, puzzle or game.
+  const week = DAYS.map((_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - todayIdx + i);
+    return activeDays.includes(dayKey(d));
+  });
   const dateText = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
   const header = (
     <Reveal index={0}>
@@ -31,7 +40,7 @@ export default function Puzzles() {
           <Text style={ui.h2}>{today.title}</Text>
           <Text style={ui.muted}>{today.goal}</Text>
           <View style={[ui.button, ui.primary, { alignSelf: 'stretch' }]}>
-            <Text style={ui.buttonText}>Solve it</Text>
+            <Text style={ui.buttonText}>{solved.includes(today.id) ? 'Solved. Play again' : 'Solve it'}</Text>
           </View>
         </PressableScale>
       </Reveal>
@@ -40,11 +49,11 @@ export default function Puzzles() {
         <View style={ui.card}>
           <View style={s.streakHead}>
             <FlameIcon size={20} color={colors.amber} />
-            <Text style={ui.h2}>{demo.streak} day streak</Text>
+            <Text style={ui.h2}>{streak} day streak</Text>
           </View>
           <View style={s.week}>
             {DAYS.map((d, i) => {
-              const done = i < todayIdx && demo.solvedWeekdays[i];
+              const done = i <= todayIdx && week[i];
               const isToday = i === todayIdx;
               return (
                 <View key={i} style={s.day}>
@@ -72,7 +81,8 @@ export default function Puzzles() {
                 <Text style={ui.body}>{p.title}</Text>
                 <Text style={ui.muted}>{p.theme}</Text>
               </View>
-              <Text style={{ color: colors.amber, fontWeight: '800' }}>{'●'.repeat(p.difficulty)}</Text>
+              {solved.includes(p.id) ? <CheckIcon size={20} color={colors.success} /> : null}
+              <Text style={{ color: colors.amber, marginLeft: 8 }}>{'●'.repeat(p.difficulty)}</Text>
             </PressableScale>
           ))}
         </View>

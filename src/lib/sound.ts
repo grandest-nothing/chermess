@@ -20,7 +20,7 @@ async function build(): Promise<void> {
   const names: SoundName[] = ['place', 'capture', 'lift'];
   if (Platform.OS === 'web') {
     for (const name of names) {
-      const url = URL.createObjectURL(new Blob([makeWav(name)], { type: 'audio/wav' }));
+      const url = URL.createObjectURL(new Blob([makeWav(name) as Uint8Array<ArrayBuffer>], { type: 'audio/wav' }));
       pools[name] = Array.from({ length: 4 }, () => {
         const el = new Audio(url);
         el.preload = 'auto';

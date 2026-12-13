@@ -1,5 +1,7 @@
 # Roadmap
 
+Status (Dec 2026): Phases 0-3 playable on the web preview. Section 1 content done (100 nodes). Play vs computer done (10 bots, adaptive). Accounts: client ready, backend pending (docs/ACCOUNTS.md).
+
 Each phase ends with something you can open and test on the Vercel preview.
 
 ## Phase 0: Foundation

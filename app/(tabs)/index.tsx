@@ -3,15 +3,15 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/brand/Logo';
-import { FlameIcon, PlayIcon } from '@/components/nav/icons';
+import { FlameIcon, GearIcon, PlayIcon } from '@/components/nav/icons';
 import { Bar, Ring } from '@/components/ui/Meters';
 import { Page } from '@/components/ui/Page';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Reveal } from '@/components/ui/Reveal';
-import { demo } from '@/content/demo';
 import { hermLine, hermStageForLevel } from '@/content/herm';
 import { section1Units } from '@/content/sections';
-import { firstOpenNode } from '@/lib/progress';
+import { useLevel, useProgress } from '@/lib/progress';
+import { dayKey, useStore } from '@/lib/store';
 import { useTopInset } from '@/lib/useTopInset';
 import { colors } from '@/theme/colors';
 import { TAB_BAR_HEIGHT, TAB_FLOAT } from '@/theme/motion';
@@ -30,9 +30,18 @@ export default function Home() {
   // Both rows use the same two pixel-exact columns, so the split line is identical.
   const side = Math.floor((w - GAP) / 2);
   const topH = Math.round(side * 0.8);
-  const stage = hermStageForLevel(demo.level);
+  const lvl = useLevel();
+  const progress = useProgress();
+  const name = useStore((st) => st.profile.name);
+  const streak = useStore((st) => st.streak);
+  const daily = useStore((st) => st.daily);
+  const goalTarget = useStore((st) => st.goalTarget);
+  const stage = hermStageForLevel(lvl.level);
   const [line] = useState(() => hermLine('welcome'));
-  const unit = Math.floor(firstOpenNode() / 10);
+  const unit = Math.floor(progress.firstOpenNode() / 10);
+  // A streak only counts if the last active day was today or yesterday (hydrate clears older ones).
+  const streakCount = streak.count;
+  const goalDone = daily.day === dayKey() ? daily.lessons : 0;
 
   // The helmet sits in the free space between the squares and the pinned buttons, so nothing covers it.
   const contentBottom = topInset + 8 + HEADER + topH + 16 + side;
@@ -55,13 +64,16 @@ export default function Home() {
     <Reveal index={0} style={s.top}>
       <Logo size={52} />
       <View style={s.nameCol}>
-        <Text style={[ui.h1, s.name]}>CHERMESS</Text>
+        <Text style={[ui.h1, s.name]} numberOfLines={1}>{name.toUpperCase()}</Text>
         <View style={s.lvlRow}>
-          <Text style={s.lvl}>LEVEL {demo.level} {stage.name.toUpperCase()}</Text>
-          <Text style={s.lvl}>{demo.xp} / {demo.xpToNext} XP</Text>
+          <Text style={s.lvl}>{lvl.hermes ? 'HERMES' : `LEVEL ${lvl.level}`} {stage.name.toUpperCase()}</Text>
+          <Text style={s.lvl}>{lvl.hermes ? `${lvl.xp} XP` : `${lvl.xpIntoLevel} / ${lvl.xpForNext} XP`}</Text>
         </View>
-        <Bar progress={demo.xp / demo.xpToNext} height={6} />
+        <Bar progress={lvl.hermes ? 1 : lvl.xpIntoLevel / lvl.xpForNext} height={6} />
       </View>
+      <PressableScale onPress={() => router.push('/settings')} style={s.gear}>
+        <GearIcon size={26} color={colors.muted} />
+      </PressableScale>
     </Reveal>
   );
   const footer = (
@@ -84,16 +96,16 @@ export default function Home() {
           </View>
           <View style={[ui.card, s.streak, { width: side, height: topH }]}>
             <FlameIcon size={46} color={colors.amber} />
-            <Text style={s.streakNum}>{demo.streak}</Text>
+            <Text style={s.streakNum}>{streakCount}</Text>
             <Text style={s.streakLabel}>DAY STREAK</Text>
           </View>
         </Reveal>
 
         <Reveal index={2} style={s.row}>
           <View style={[ui.card, s.goal, { width: side, height: side }]}>
-            <Ring progress={demo.goalDone / demo.goalTotal} size={84} stroke={10} />
+            <Ring progress={Math.min(1, goalDone / goalTarget)} size={84} stroke={10} />
             <Text style={ui.h2}>Daily goal</Text>
-            <Text style={[ui.muted, s.center]}>{demo.goalDone} of {demo.goalTotal} lessons</Text>
+            <Text style={[ui.muted, s.center]}>{Math.min(goalDone, goalTarget)} of {goalTarget} lessons</Text>
           </View>
           <PressableScale containerStyle={{ width: side, height: side }} style={[ui.card, s.cont]} onPress={() => router.navigate('/learn')}>
             <View>
@@ -139,4 +151,5 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   buttons: { gap: 12 },
+  gear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

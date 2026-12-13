@@ -1,0 +1,90 @@
+import { choice, F, info, L, MATE, mv, only, play } from '../build';
+import type { Unit } from '../types';
+
+export const unit08: Unit = {
+  title: 'First checkmates',
+  lessons: [
+    L(
+      'Back-rank mate',
+      info('Back rank', "A king stuck behind its own pawns can get mated by a rook or queen on the back rank. Keep an eye on it, for both sides."),
+      mv('Checkmate in one move.', F('Kg1 Re1 kg8 pf7 pg7 ph7'), MATE, 'Up the e-file to e8.'),
+      mv('Checkmate in one move.', F('Kg1 Qd1 kh8 pg7 ph7'), MATE, 'd8 is open.'),
+      mv('Black to move. Checkmate.', F('kg8 rd8 Kg1 Pf2 Pg2 Ph2', 'b'), MATE, 'Down to d1.'),
+      mv('Checkmate in one move.', F('Kh1 Rc1 kg8 pf7 pg7 ph7'), MATE, 'c8.'),
+    ),
+    L(
+      'Queen mates',
+      mv('Checkmate in one move.', F('Kg6 Qb2 kg8'), MATE, 'b8 or g7.'),
+      mv('Checkmate in one move.', F('Ke6 Qa7 ke8'), MATE, 'e7 is protected by your king.'),
+      mv('Checkmate in one move.', F('Kf6 Qg5 kh8'), MATE, 'g7, next to your king.'),
+      mv('Checkmate in one move.', F('Kb6 Qc1 ka8'), MATE, 'c8.'),
+      mv('Black to move. Checkmate.', F('Kh1 kf2 qd4', 'b'), MATE, 'Your king guards g1 and g2.'),
+    ),
+    L(
+      'Rook mates',
+      mv('Checkmate in one move.', F('Kg6 Ra1 kg8'), MATE, 'a8.'),
+      mv('Checkmate in one move.', F('Kb6 Rh1 kb8'), MATE, 'h8.'),
+      mv('Checkmate in one move.', F('Kf2 Ra7 kh1'), MATE, 'Rook to the h-file.'),
+      mv('Black to move. Checkmate.', F('kc2 rb8 Ka1', 'b'), MATE, 'The a-file.'),
+    ),
+    L(
+      'Two rooks',
+      info('The ladder', 'Two rooks take turns checking, one rank at a time, pushing the king to the edge.'),
+      mv('Checkmate in one move.', F('Kg1 Ra7 Rb1 ke8'), MATE, 'b8.'),
+      mv('Check with the rook on b1, then mate.', F('Kg1 Ra6 Rb1 ke7'), only('b1b7'), 'Rb7 covers rank 7.', [
+        { reply: 'e7f8', prompt: 'Now finish it.', goal: MATE },
+      ]),
+      mv('Checkmate with the rooks.', F('Kh1 Ra7 Rb6 kd8'), MATE, 'b8.'),
+      play('Checkmate with two rooks.', F('Kg1 Ra1 Rb1 ke5'), 2, 'Use the ladder: one rook guards a rank, the other checks.', { maxMoves: 20 }),
+    ),
+    L(
+      'Queen and king',
+      info('Queen and king', "Box the king in with the queen, a knight's jump away. Shrink the box, bring your king up, then mate. Don't stalemate."),
+      mv('Checkmate without stalemating.', F('Kf6 Qg1 kh8'), MATE, 'g7.'),
+      mv('Checkmate in one move.', F('Kc6 Qd5 kc8'), MATE, 'Use the back rank.'),
+      mv('Checkmate in one move.', F('Kc6 Qb1 ka8'), MATE, 'b7, guarded by your king.'),
+      play('Checkmate with king and queen.', F('Ke1 Qd1 ke5'), 2, 'Box him in, then walk your king up.', { maxMoves: 30 }),
+    ),
+    L(
+      'Rook and king',
+      info('Rook and king', 'Cut the king off with the rook, use your king to take the opposition, and check when the kings face each other.'),
+      mv('Checkmate in one move.', F('Kd6 Rh1 kd8'), MATE, 'h8.'),
+      mv('Checkmate in one move.', F('Kf6 Ra1 kf8'), MATE, 'a8.'),
+      mv('Black to move. Checkmate.', F('Kb1 kb3 rh8', 'b'), MATE, 'h1.'),
+      play('Checkmate with king and rook.', F('Ke1 Ra1 ke5'), 2, 'Push him to an edge, one rank at a time.', { maxMoves: 50 }),
+    ),
+    L(
+      'Helper mates',
+      mv('Checkmate. The bishop helps.', F('Kg1 Qh5 Bd3 kg8 rf8 pf7 pg7'), MATE, 'h7, guarded by the bishop.'),
+      mv('Checkmate. The knight helps.', F('Kg1 Qh5 Ng5 kg8 rf8 pf7 pg7'), MATE, 'h7, guarded by the knight.'),
+      mv('Smothered mate.', F('Kg1 Ng5 kh8 rg8 pg7 ph7'), MATE, 'The knight jumps to f7.'),
+      mv('Checkmate in one move.', F('Kg1 Qf3 Bc4 kh8 pg7 ph7'), MATE, 'f8. The bishop covers g8.'),
+    ),
+    L(
+      'Mate review',
+      mv('Checkmate in one move.', F('Kg1 Re1 kg8 pf7 pg7 ph7'), MATE, 'Back rank.'),
+      mv('Checkmate in one move.', F('Kg6 Qb2 kg8'), MATE, 'Two ways.'),
+      mv('Checkmate in one move.', F('Kb6 Rh1 kb8'), MATE, 'h8.'),
+      mv('Checkmate. The knight helps.', F('Kg1 Qh5 Ng5 kg8 rf8 pf7 pg7'), MATE, 'h7.'),
+    ),
+    L(
+      'Mixed practice',
+      play('Checkmate with king and queen.', F('Kd2 Qa1 kd5'), 3, 'Keep the queen a knight jump from the king.', { maxMoves: 30 }),
+      mv('Checkmate in one move.', F('Ke6 Qa7 ke8'), MATE, 'e7 or a8.'),
+      mv('Black to move. Checkmate.', F('kg8 rd8 Kg1 Pf2 Pg2 Ph2', 'b'), MATE, 'Back rank.'),
+      choice('With king and queen against a king, what is the big danger?', ['Stalemate', 'Losing the queen to a pawn'], 0, 'Always leave him a move.'),
+    ),
+  ],
+  test: L(
+    'Unit 8 test',
+    mv('Checkmate in one move.', F('Kg1 Qd1 kh8 pg7 ph7'), MATE, 'Back rank.'),
+    mv('Checkmate in one move.', F('Kf6 Qg5 kh8'), MATE, 'g7.'),
+    mv('Checkmate in one move.', F('Kg6 Ra1 kg8'), MATE, 'a8.'),
+    mv('Smothered mate.', F('Kg1 Ng5 kh8 rg8 pg7 ph7'), MATE, 'f7.'),
+    mv('Checkmate. The bishop helps.', F('Kg1 Qh5 Bd3 kg8 rf8 pf7 pg7'), MATE, 'h7.'),
+    mv('Check, then mate.', F('Kg1 Ra6 Rb1 ke7'), only('b1b7'), 'Rb7 first.', [{ reply: 'e7f8', prompt: 'Now mate.', goal: MATE }]),
+    mv('Black to move. Checkmate.', F('kc2 rb8 Ka1', 'b'), MATE, 'The a-file.'),
+    mv('Checkmate without stalemating.', F('Kf6 Qg1 kh8'), MATE, 'g7.'),
+    play('Checkmate with king and rook.', F('Ke1 Rh1 ke5'), 3, 'Cut him off, then push.', { maxMoves: 50 }),
+  ),
+};

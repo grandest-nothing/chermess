@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Chess, type Move, type Square } from 'chess.js';
+import { load } from '@/lib/lessons/goals';
 import type { PieceColor, PieceType } from '@/assets/pieces/pieceData';
 import { playSound } from '@/lib/sound';
 
@@ -30,9 +31,23 @@ function initialState(game: Chess): State {
   return { fen: game.fen(), pieces, dying: [], selected: null, lastMove: null, landedId: null };
 }
 
-export function useChessGame(startFen?: string) {
+export type GameOptions = {
+  // Which side the person can move. 'both' is pass-and-play.
+  player?: 'w' | 'b' | 'both';
+  // Blocks input, e.g. while the computer thinks or a lesson step is being checked.
+  locked?: boolean;
+  // Called after every move the person makes, with the position before it.
+  onMove?: (move: Move, fenBefore: string) => void;
+};
+
+// Lesson positions can be deliberately incomplete (no kings), so positions load without validation.
+const open = (fen?: string) => (fen ? load(fen) : new Chess());
+
+export function useChessGame(startFen?: string, options: GameOptions = {}) {
   const gameRef = useRef<Chess | null>(null);
-  if (!gameRef.current) gameRef.current = new Chess(startFen);
+  if (!gameRef.current) gameRef.current = open(startFen);
+  const opts = useRef(options);
+  opts.current = options;
   const game = gameRef.current;
   const landedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [state, setState] = useState<State>(() => initialState(game));
@@ -44,10 +59,10 @@ export function useChessGame(startFen?: string) {
   );
 
   const makeMove = useCallback(
-    (from: Square, to: Square) => {
+    (from: Square, to: Square, promotion = 'q') => {
       let move: Move | null = null;
       try {
-        move = game.move({ from, to, promotion: 'q' });
+        move = game.move({ from, to, promotion });
       } catch {
         move = null;
       }
@@ -96,9 +111,15 @@ export function useChessGame(startFen?: string) {
 
   const pressSquare = useCallback(
     (sq: Square) => {
-      if (game.isGameOver()) return;
+      const { player = 'both', locked, onMove } = opts.current;
+      if (game.isGameOver() || locked) return;
+      if (player !== 'both' && game.turn() !== player) return;
       if (state.selected && targets.some((m) => m.to === sq)) {
-        makeMove(state.selected, sq);
+        const before = game.fen();
+        if (makeMove(state.selected, sq)) {
+          const last = game.history({ verbose: true }).at(-1);
+          if (last && onMove) onMove(last, before);
+        }
         return;
       }
       const piece = state.pieces.find((p) => p.square === sq);
@@ -116,10 +137,16 @@ export function useChessGame(startFen?: string) {
     setState((s) => ({ ...s, dying: s.dying.filter((p) => p.id !== id) }));
   }, []);
 
-  const reset = useCallback(() => {
-    gameRef.current = new Chess(startFen);
-    setState(initialState(gameRef.current));
-  }, [startFen]);
+  // Plays a move given as "e2e4" (the computer, or a scripted lesson reply). Animates like a normal move.
+  const playUci = useCallback((uci: string) => makeMove(uci.slice(0, 2) as Square, uci.slice(2, 4) as Square, uci[4] ?? 'q'), [makeMove]);
+
+  const reset = useCallback(
+    (fen?: string) => {
+      gameRef.current = open(fen ?? startFen);
+      setState(initialState(gameRef.current));
+    },
+    [startFen],
+  );
 
   const status: GameStatus = game.isCheckmate()
     ? 'checkmate'
@@ -146,8 +173,14 @@ export function useChessGame(startFen?: string) {
     status,
     turn: game.turn() as PieceColor,
     checkSquare,
+    fen: state.fen,
+    liveFen: () => gameRef.current!.fen(),
+    history: () => gameRef.current!.history(),
+    isGameOver: () => gameRef.current!.isGameOver(),
+    winner: (): PieceColor | null => (gameRef.current!.isCheckmate() ? (gameRef.current!.turn() === 'w' ? 'b' : 'w') : null),
     pressSquare,
     makeMove,
+    playUci,
     onExploded,
     reset,
   };

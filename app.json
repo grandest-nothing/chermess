@@ -5,17 +5,29 @@
     "version": "0.1.0",
     "scheme": "chermess",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
-    "backgroundColor": "#2F2659",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#160D30",
     "icon": "./assets/images/icon.png",
-    "plugins": ["expo-router"],
-    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/images/favicon.png" },
-    "ios": { "supportsTablet": true, "bundleIdentifier": "com.chermess.app" },
+    "plugins": [
+      "expo-router",
+      "expo-web-browser",
+      "expo-apple-authentication"
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.chermess.app",
+      "usesAppleSignIn": true
+    },
     "android": {
       "package": "com.chermess.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#2F2659"
+        "backgroundColor": "#160D30"
       }
     }
   }

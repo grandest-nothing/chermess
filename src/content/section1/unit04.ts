@@ -1,0 +1,88 @@
+import { choice, F, info, L, mv, reach, take, to } from '../build';
+import type { Unit } from '../types';
+
+export const unit04: Unit = {
+  title: 'Knights and pawns',
+  lessons: [
+    L(
+      'The knight',
+      info('The knight', "Knights jump in an L: two squares one way, then one to the side. They're the only piece that jumps over others.", F('Nd4'), ['d4']),
+      reach('Tap every square the knight can reach.', F('Nd4'), 'd4', 'Two steps, then one to the side. There are eight.'),
+      reach('Tap every square the knight can reach.', F('Nb1'), 'b1', 'Near the edge, a knight has fewer jumps.'),
+      mv('Move the knight to f3.', F('Ng1'), to('f3'), 'Two up, one to the left.'),
+      choice('Can a knight jump over pieces?', ['Yes', 'No'], 0, "That's the knight's superpower."),
+    ),
+    L(
+      'Jumping',
+      reach('Tap every square the knight can reach.', F('Ng1 Pf2 Pg2 Ph2 Pe2'), 'g1', 'The pawns don\'t stop a knight, but it can\'t land on them.'),
+      mv('Jump the knight to c3.', F('Nb1 Pa2 Pb2 Pc2 Pd2'), to('c3'), 'Hop right over the pawns.'),
+      mv('Capture the rook.', F('Ne4 rf6 Pf5'), take('f6'), 'Two up, one to the right.'),
+      choice('A knight on a light square always lands on...', ['A dark square', 'A light square'], 0, 'Every knight jump changes color.'),
+    ),
+    L(
+      'Knight routes',
+      reach('Tap every square the knight can reach.', F('Nh8'), 'h8', 'A knight in the corner is a sad knight.'),
+      reach('Tap every square the knight can reach.', F('Ne5 pc6 pd7 Pf7'), 'e5', 'Two of the targets are enemy pawns.'),
+      mv('Capture the queen.', F('Nc3 qd5 rb4'), take('d5'), 'One up-right... no, two up and one right.'),
+      choice('Where is a knight strongest?', ['In the center', 'In a corner'], 0, 'More squares to jump to.'),
+    ),
+    L(
+      'The pawn',
+      info('The pawn', 'Pawns move straight forward, one square. On their very first move they may go two.', F('Pe2'), ['e3', 'e4']),
+      mv('Push the pawn two squares.', F('Pe2'), to('e4'), 'First move: two squares allowed.'),
+      mv('Push the pawn one square.', F('Pd3'), to('d4'), "It's already moved, so only one step."),
+      reach('Tap every square the pawn can reach.', F('Pc2'), 'c2', 'From its starting square: one or two.'),
+      choice('Can a pawn move backward?', ['Yes', 'No'], 1, 'Pawns only go forward.'),
+    ),
+    L(
+      'Pawn captures',
+      info('Pawns capture diagonally', "A pawn captures one square diagonally forward. It can't capture straight ahead.", F('Pe4 pd5 pe5'), ['d5']),
+      mv('Capture with the pawn.', F('Pe4 pd5 pe5'), take('d5'), "Straight ahead is blocked. Diagonal is a capture."),
+      mv('Capture a pawn.', F('Pf4 pg5 pe5'), take(), 'Either diagonal works.'),
+      choice('Can the white pawn move?', ['Yes', 'No'], 1, "The black pawn blocks it, and there's nothing to capture.", { fen: F('Pd4 pd5') }),
+      reach('Tap every square the pawn can reach.', F('Pb2 pa3 pc3'), 'b2', 'Two captures and two pushes.'),
+    ),
+    L(
+      'Black pawns',
+      info('Black goes down', 'Black pawns move toward rank 1. Same rules, other direction.', F('pe7', 'b'), ['e6', 'e5']),
+      mv('Black to move. Push the pawn two squares.', F('pe7', 'b'), to('e5'), 'Toward the bottom of the board.'),
+      mv('Black to move. Capture the white pawn.', F('pd5 Pe4', 'b'), take('e4'), 'Diagonally forward, which for Black means down.'),
+      reach('Tap every square the black pawn can reach.', F('pg7 Ph6', 'b'), 'g7', 'One capture, two pushes.'),
+      mv('Black to move. Push the pawn one square.', F('pb4', 'b'), to('b3'), 'Black pawns walk down the board.'),
+    ),
+    L(
+      'Knights and pawns review',
+      reach('Tap every square the knight can reach.', F('Nf5 Pe7 Pd4'), 'f5', 'Two of the jumps are blocked by your own pawns.'),
+      mv('Capture the knight with the pawn.', F('Pc4 nd5 nc5'), take('d5'), 'Pawns capture diagonally.'),
+      mv('Capture the rook with the knight.', F('Na1 rb3'), take('b3'), 'Two up, one to the right.'),
+      choice('Which piece can jump?', ['Knight', 'Bishop', 'Pawn'], 0, 'The horse!'),
+    ),
+    L(
+      'Forward march',
+      mv('Push the pawn as far as it can go in one move.', F('Pa2'), to('a4'), 'First move: two squares.'),
+      reach('Tap every square the pawn can reach.', F('Pe2 pe3 pd3 pf3'), 'e2', 'Blocked straight ahead, but two captures.'),
+      mv('Capture the bishop.', F('Ng5 bf7 ph7'), take('f7'), 'Two up, one to the left.'),
+      choice('A pawn on e4 is blocked by a piece on e5. Can it move to e5?', ['Yes', 'No'], 1, 'Pawns never capture straight ahead.'),
+    ),
+    L(
+      'Mixed practice',
+      reach('Tap every square the knight can reach.', F('Nc6 pa7 rb8 Pe7'), 'c6', 'Two captures, one blocked square.'),
+      mv('Black to move. Capture with the pawn.', F('pc5 Pd4 Pc4', 'b'), take('d4'), 'Black captures diagonally down.'),
+      mv('Capture the queen.', F('Nf3 qe5 rh4'), take('e5'), 'f3 to e5: two up, one left.'),
+      reach('Tap every square the pawn can reach.', F('Ph2 pg3'), 'h2', 'A capture, plus one or two steps forward.'),
+    ),
+  ],
+  test: L(
+    'Unit 4 test',
+    reach('Tap every square the knight can reach.', F('Ne4'), 'e4', 'Eight jumps from the center.'),
+    reach('Tap every square the knight can reach.', F('Na8'), 'a8', 'Corner knight: only two.'),
+    mv('Push the pawn two squares.', F('Pg2'), to('g4'), 'First move allowed.'),
+    mv('Capture with the pawn.', F('Pb5 pa6 pb6'), take('a6'), 'Diagonal only.'),
+    choice('Can a pawn capture straight ahead?', ['Yes', 'No'], 1, 'Diagonal captures only.'),
+    mv('Capture the rook with the knight.', F('Nd2 rf3 Pe2 Pd3 Pe3'), take('f3'), 'Knights jump over the crowd.'),
+    reach('Tap every square the black pawn can reach.', F('pd7 Pc6 Pe6', 'b'), 'd7', 'Two captures and two pushes.'),
+    choice('After a knight jump, the square color...', ['Always changes', 'Stays the same'], 0, 'Light to dark, dark to light.'),
+    mv('Capture the queen with the knight.', F('Nb5 qc7 rd4'), take('c7'), 'One right, two up.'),
+    reach('Tap every square the knight can reach.', F('Ng3 Pe2 Ph5'), 'g3', 'Two jumps land on your own pawns.'),
+  ),
+};

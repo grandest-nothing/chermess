@@ -8,12 +8,23 @@ import { PieceSprite } from './PieceSprite';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
+export type Pick = { square: string; ok: boolean };
+
 type Props = {
   game: ChessGame;
   orientation?: 'w' | 'b';
+  // Squares a lesson points at (soft amber ring).
+  marks?: string[];
+  // Squares the person tapped in a "tap" exercise, green when right, red when wrong.
+  picks?: Pick[];
+  // Squares shown by a hint (pulsing is left to the screen; here it's a violet fill).
+  hints?: string[];
+  // When set, taps go here instead of moving pieces.
+  onSquarePress?: (square: string) => void;
+  showCoords?: boolean;
 };
 
-export function Board({ game, orientation = 'w' }: Props) {
+export function Board({ game, orientation = 'w', marks, picks, hints, onSquarePress, showCoords = true }: Props) {
   const [width, setWidth] = useState(0);
   const sq = width / 8;
   const white = orientation === 'w';
@@ -50,19 +61,31 @@ export function Board({ game, orientation = 'w' }: Props) {
           return (
             <Pressable
               key={name}
-              onPress={() => game.pressSquare(name)}
+              onPress={() => (onSquarePress ? onSquarePress(name) : game.pressSquare(name))}
+              accessibilityRole="button"
+              accessibilityLabel={`square ${name}`}
               style={{
                 position: 'absolute',
                 left: col * sq,
                 top: row * sq,
                 width: sq,
                 height: sq,
-                backgroundColor: dark ? colors.boardLight : colors.boardDark,
+                backgroundColor: dark ? colors.boardDark : colors.boardLight,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
               {isLast ? <View style={[styles.fill, { backgroundColor: 'rgba(255,190,60,0.22)' }]} /> : null}
+              {marks?.includes(name) ? <View style={[styles.fill, { borderWidth: sq * 0.06, borderColor: 'rgba(255,190,60,0.9)' }]} /> : null}
+              {hints?.includes(name) ? <View style={[styles.fill, { backgroundColor: 'rgba(124,77,255,0.45)' }]} /> : null}
+              {picks?.some((p) => p.square === name) ? (
+                <View
+                  style={[
+                    styles.fill,
+                    { backgroundColor: picks.find((p) => p.square === name)!.ok ? 'rgba(110,214,120,0.55)' : 'rgba(240,90,110,0.55)' },
+                  ]}
+                />
+              ) : null}
               {game.selected === name ? <View style={[styles.fill, { backgroundColor: 'rgba(62,224,208,0.30)' }]} /> : null}
               {game.checkSquare === name ? <View style={[styles.fill, { backgroundColor: 'rgba(240,90,110,0.50)' }]} /> : null}
               {target && !isCapture ? (
@@ -71,10 +94,10 @@ export function Board({ game, orientation = 'w' }: Props) {
               {target && isCapture ? (
                 <View style={{ width: sq * 0.86, height: sq * 0.86, borderRadius: sq, borderWidth: sq * 0.07, borderColor: 'rgba(62,224,208,0.85)' }} />
               ) : null}
-              {col === 0 ? (
+              {showCoords && col === 0 ? (
                 <Text style={[styles.coord, { top: 2, left: 3, fontSize: sq * 0.16 }]}>{r + 1}</Text>
               ) : null}
-              {row === 7 ? (
+              {showCoords && row === 7 ? (
                 <Text style={[styles.coord, { bottom: 1, right: 3, fontSize: sq * 0.16 }]}>{FILES[f]}</Text>
               ) : null}
             </Pressable>
@@ -99,7 +122,7 @@ export function Board({ game, orientation = 'w' }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { width: '100%', aspectRatio: 1 },
-  squares: { ...StyleSheet.absoluteFillObject, borderRadius: 16, overflow: 'hidden' },
-  fill: { ...StyleSheet.absoluteFillObject },
+  squares: { ...StyleSheet.absoluteFill, borderRadius: 16, overflow: 'hidden' },
+  fill: { ...StyleSheet.absoluteFill },
   coord: { position: 'absolute', color: colors.muted, opacity: 0.8, fontWeight: '700' },
 });

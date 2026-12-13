@@ -26,6 +26,6 @@ square, move, promote, banner, realm, quest, tiny, brave
 stupid, easy (for hard things), obviously, corporate phrasing, passive voice
 
 ## Rules
-- Max two sentences per bubble
+- Max two sentences per bubble (a wrong-answer line plus the repeated prompt is the one exception)
 - One emoji at most
 - Humor never blocks the instruction

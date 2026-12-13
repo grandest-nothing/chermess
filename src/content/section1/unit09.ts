@@ -1,0 +1,86 @@
+import { choice, F, info, L, MATE, mv, only, safe } from '../build';
+import type { Unit } from '../types';
+
+export const unit09: Unit = {
+  title: 'Tactics starter',
+  lessons: [
+    L(
+      'Hanging pieces',
+      info('Look first', 'Before every move, check two things: is anything of theirs free, and is anything of yours in danger?'),
+      mv('Win the queen.', F('Kg1 Rd1 kg8 qd6 pf7 pg7 ph7'), only('d1d6'), 'Nothing guards d6.'),
+      mv('Win the rook.', F('Kg1 Bb5 kg8 re8 pf7 pg7 ph7'), only('b5e8'), 'Down the diagonal.'),
+      mv('Win the bishop.', F('Kg1 Ne4 kg8 bd6 pf7 pg7 ph7'), only('e4d6'), 'A knight jump.'),
+      mv('Black to move. Win the rook.', F('kg8 qb6 Kg1 Rb2 Pf2 Pg2 Ph2', 'b'), only('b6b2'), 'Straight down the b-file.'),
+    ),
+    L(
+      'Knight forks',
+      info('Forks', 'A fork attacks two things at once. They can only save one.'),
+      mv('Fork the king and rook.', F('Kg1 Nb5 ke8 ra8 ph7'), only('b5c7'), 'c7 hits e8 and a8.'),
+      mv('Fork the king and queen.', F('Kg1 Ne4 kg8 qd7 pf7 ph7'), only('e4f6'), 'f6 hits g8 and d7.'),
+      mv('Fork the king and queen.', F('Kg1 Nb5 ke8 qc4 ph7'), only('b5d6'), 'd6 hits e8 and c4.'),
+      mv('Fork the king and rook.', F('Kg1 Nd5 kg8 re8 ph7'), only('d5f6'), 'f6 hits g8 and e8.'),
+    ),
+    L(
+      'More forks',
+      mv('Fork two pieces with a pawn.', F('Kg1 Pc3 kg8 rb5 nd5 pf7 pg7 ph7'), only('c3c4'), 'Push it between them.'),
+      mv('Fork with the queen. Check and win the rook.', F('Kg1 Qd1 kh8 ra7'), only('d1d4'), 'd4 hits h8 and a7.'),
+      mv('Black to move. Fork king and rook.', F('kg8 nd4 Kg1 Rc1 Pf2 Pg2 Ph2', 'b'), only('d4e2'), 'e2 hits g1 and c1.'),
+      choice('A fork is when one piece...', ['Attacks two things at once', 'Hides behind another'], 0, 'Two targets, one move.'),
+    ),
+    L(
+      'Pins',
+      info('Pins', "A pinned piece can't move off the line without exposing something bigger behind it. Pinned to the king, it can't move off at all."),
+      choice('Can the black knight on d7 move?', ["No, it's pinned", 'Yes'], 0, 'The bishop on b5 lines up with the king.', { fen: F('Kg1 Bb5 ke8 nd7', 'b') }),
+      mv('Pin the knight to the king.', F('Kg1 Bf1 ke8 nc6'), only('f1b5'), 'The bishop lines up c6 and e8.'),
+      mv('The knight is pinned. Win it.', F('Kg1 Re1 Pd4 ke8 ne5'), only('d4e5', 'e1e5'), "It can't run away."),
+      choice('A piece pinned to its king...', ["Can't move off the line", 'Can move freely'], 0, 'Moving it would put its king in check.'),
+    ),
+    L(
+      'Defend your pieces',
+      mv('Your knight is attacked. Move it to a safe square.', F('Kg1 Nd4 kg8 pe5 bb7'), safe('d4'), 'Mind the bishop on the long diagonal.'),
+      mv('Your rook is attacked. Move it to a safe square.', F('Kg1 Re4 kg8 nd6'), safe('e4'), 'The knight also covers c4 and e8.'),
+      choice('Your piece is attacked. What can you do?', ['Move it, guard it, or block', 'Only move it'], 0, 'There are three ways to save it.'),
+      mv('Your queen is attacked by a pawn. Move her to a safe square.', F('Kg1 Qf4 kg8 pg5'), safe('f4'), 'The pawn guards one more square.'),
+    ),
+    L(
+      'Watch your back rank',
+      mv('Checkmate in one move.', F('Kg1 Re1 kg8 pf7 pg7 ph7'), MATE, 'e8.'),
+      mv('Black to move. Checkmate.', F('kg8 rd8 Kg1 Pf2 Pg2 Ph2', 'b'), MATE, 'd1.'),
+      mv('Give your king an escape square.', F('Kg1 Pf2 Pg2 Ph2 Rb1 kg8 rd8'), only('h2h3', 'g2g3'), 'Push one pawn in front of your king.'),
+      choice('Why push h3 or g3?', ['So your king has a way out of back-rank checks', 'To attack the black king'], 0, 'It gives him room to breathe.'),
+    ),
+    L(
+      'Count the attackers',
+      choice('White takes on d5 with the knight. Is it safe?', ['Yes', 'No'], 1, 'The pawn on e6 recaptures.', { fen: F('Kg1 Nc3 kg8 pd5 pe6'), marks: ['d5'] }),
+      choice('d5 is attacked twice and guarded once. Which piece should capture first?', ['The knight', 'The rook'], 0, 'Lead with the cheaper piece.', { fen: F('Kg1 Nc3 Rd1 kg8 pd5 pe6'), marks: ['d5'] }),
+      mv("Win the pawn that's attacked twice and defended once.", F('Kg1 Nf3 Re1 kg8 pe5 nc6'), only('f3e5'), 'Two of yours on e5 against one of theirs.'),
+      choice('Two attackers, one defender. Who usually wins the piece?', ['The attackers', 'The defender'], 0, 'More hits than guards.'),
+    ),
+    L(
+      'Tactics review',
+      mv('Fork the king and rook.', F('Kg1 Nb5 ke8 ra8 ph7'), only('b5c7'), 'c7.'),
+      mv('Pin the knight to the king.', F('Kg1 Bf1 ke8 nc6'), only('f1b5'), 'b5.'),
+      mv('Win the queen.', F('Kg1 Rd1 kg8 qd6 pf7 pg7 ph7'), only('d1d6'), 'd6.'),
+      mv('Fork the king and queen.', F('Kg1 Ne4 kg8 qd7 pf7 ph7'), only('e4f6'), 'f6.'),
+    ),
+    L(
+      'Mixed practice',
+      mv('The knight is pinned. Win it.', F('Kg1 Re1 Pd4 ke8 ne5'), only('d4e5', 'e1e5'), 'Take it.'),
+      mv('Fork with the queen.', F('Kg1 Qd1 kh8 ra7'), only('d1d4'), 'd4.'),
+      mv('Your rook is attacked. Move it to a safe square.', F('Kg1 Re4 kg8 nd6'), safe('e4'), 'Not c4 or e8.'),
+      mv('Win the rook.', F('Kg1 Bb5 kg8 re8 pf7 pg7 ph7'), only('b5e8'), 'Diagonal.'),
+    ),
+  ],
+  test: L(
+    'Unit 9 test',
+    mv('Fork the king and rook.', F('Kg1 Nb5 ke8 ra8 ph7'), only('b5c7'), 'Two targets.'),
+    mv('Fork the king and queen.', F('Kg1 Ne4 kg8 qd7 pf7 ph7'), only('e4f6'), 'Find the square that hits both.'),
+    mv('Pin the knight.', F('Kg1 Bf1 ke8 nc6'), only('f1b5'), 'Line it up with the king.'),
+    mv('The knight is pinned. Win it.', F('Kg1 Re1 Pd4 ke8 ne5'), only('d4e5', 'e1e5'), "It can't move."),
+    mv('Win the bishop.', F('Kg1 Ne4 kg8 bd6 pf7 pg7 ph7'), only('e4d6'), 'Free piece.'),
+    mv('Fork two pieces with a pawn.', F('Kg1 Pc3 kg8 rb5 nd5 pf7 pg7 ph7'), only('c3c4'), 'One step.'),
+    mv('Your knight is attacked. Move it to a safe square.', F('Kg1 Nd4 kg8 pe5 bb7'), safe('d4'), 'Watch the long diagonal.'),
+    mv('Checkmate in one move.', F('Kg1 Re1 kg8 pf7 pg7 ph7'), MATE, 'Back rank.'),
+    choice('A fork is...', ['One piece attacking two', 'Two pieces attacking one'], 0, 'One attacker.'),
+  ),
+};
