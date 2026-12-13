@@ -6,6 +6,7 @@ import { Avatar, AVATAR_KINDS } from '@/components/ui/Avatar';
 import { BackButton } from '@/components/ui/BackButton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { availability, deleteRemoteAccount, PROVIDERS, signIn, type ProviderInfo } from '@/lib/auth';
+import { useT } from '@/i18n';
 import {
   deleteEverything,
   linkAccount,
@@ -82,6 +83,7 @@ function ConfirmButton({ label, confirm, onConfirm }: { label: string; confirm: 
 }
 
 function AccountRow({ p }: { p: ProviderInfo }) {
+  const t = useT();
   const linked = useStore((st) => st.accounts.find((a) => a.provider === p.id));
   const [status, setStatus] = useState<{ ready: boolean; why?: string } | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -99,8 +101,11 @@ function AccountRow({ p }: { p: ProviderInfo }) {
     else if (r.reason !== 'cancelled') setMsg(r.message);
   };
 
+  const who = linked ? (linked.email ?? linked.name) : undefined;
   const detail = linked
-    ? `Connected${linked.email ? ` as ${linked.email}` : linked.name ? ` as ${linked.name}` : ''}`
+    ? who
+      ? t('settings.connectedAs', { who })
+      : t('settings.connected')
     : (msg ?? (status && !status.ready ? `${status.why} ${p.note}` : p.note));
 
   return (
@@ -110,11 +115,11 @@ function AccountRow({ p }: { p: ProviderInfo }) {
       right={
         linked ? (
           <PressableScale onPress={() => unlinkAccount(p.id)} style={[s.pill, ui.secondary]}>
-            <Text style={s.pillText}>DISCONNECT</Text>
+            <Text style={s.pillText}>{t('settings.disconnect')}</Text>
           </PressableScale>
         ) : (
           <PressableScale onPress={connect} disabled={busy} style={[s.pill, status?.ready ? s.pillReady : s.pillIdle]}>
-            <Text style={[s.pillText, status?.ready && { color: colors.ink }]}>{busy ? '...' : 'CONNECT'}</Text>
+            <Text style={[s.pillText, status?.ready && { color: colors.ink }]}>{busy ? '...' : t('settings.connect')}</Text>
           </PressableScale>
         )
       }
@@ -123,6 +128,7 @@ function AccountRow({ p }: { p: ProviderInfo }) {
 }
 
 export default function Settings() {
+  const t = useT();
   const top = useTopInset();
   const insets = useSafeAreaInsets();
   const profile = useStore((st) => st.profile);
@@ -136,22 +142,22 @@ export default function Settings() {
     <View style={[s.screen, { paddingTop: top }]}>
       <View style={s.header}>
         <BackButton onPress={() => leave('/')} />
-        <Text style={ui.h1}>Settings</Text>
+        <Text style={ui.h1}>{t('settings.title')}</Text>
       </View>
       <ScrollView contentContainerStyle={[s.body, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}>
-        <Section title="PROFILE">
-          <Text style={ui.muted}>Name</Text>
+        <Section title={t('settings.profile')}>
+          <Text style={ui.muted}>{t('settings.name')}</Text>
           <TextInput
             value={name}
             onChangeText={setName}
             onBlur={() => setProfileName(name)}
             onSubmitEditing={() => setProfileName(name)}
             maxLength={24}
-            placeholder="Your name"
+            placeholder={t('settings.namePlaceholder')}
             placeholderTextColor={colors.muted}
             style={s.input}
           />
-          <Text style={ui.muted}>Avatar</Text>
+          <Text style={ui.muted}>{t('settings.avatar')}</Text>
           <View style={s.avatars}>
             {AVATAR_KINDS.map((k, i) => (
               <PressableScale key={k} onPress={() => setAvatar(i)} style={[s.avatar, profile.avatar === i && s.avatarOn]}>
@@ -161,88 +167,97 @@ export default function Settings() {
           </View>
         </Section>
 
-        <Section title="ACCOUNT">
-          <Text style={ui.body}>{accounts.length ? 'Your progress is linked to the accounts below.' : "You're playing as a guest."}</Text>
-          <Text style={ui.muted}>
-            {accounts.length
-              ? 'Cloud sync turns on once the Chermess server is live. Until then everything is saved on this device.'
-              : 'Progress is saved on this device only. Connect an account to keep it when you switch phones.'}
-          </Text>
+        <Section title={t('settings.account')}>
+          <Text style={ui.body}>{accounts.length ? t('settings.linked') : t('settings.guest')}</Text>
+          <Text style={ui.muted}>{accounts.length ? t('settings.syncLater') : t('settings.localOnly')}</Text>
           <View style={s.divider} />
           {PROVIDERS.map((p) => (
             <AccountRow key={p.id} p={p} />
           ))}
         </Section>
 
-        <Section title="GAME">
-          <Row label="Sound" right={<Toggle on={settings.sound} onPress={() => setSetting('sound', !settings.sound)} />} />
-          <Row
-            label="Click sound"
-            detail="A soft tuk when you tap buttons, plus a light vibration on phones."
-            right={<Toggle on={settings.clicks} onPress={() => setSetting('clicks', !settings.clicks)} />}
-          />
-          <Row label="Board coordinates" detail="Letters and numbers on the board edge." right={<Toggle on={settings.showCoords} onPress={() => setSetting('showCoords', !settings.showCoords)} />} />
+        <Section title={t('settings.game')}>
           <View style={{ gap: 8 }}>
-            <Text style={ui.body}>Pawn promotion</Text>
-            <Text style={ui.muted}>When a pawn reaches the last row: always become a queen, or choose the piece each time.</Text>
+            <Text style={ui.body}>{t('settings.language')}</Text>
+            <Text style={ui.muted}>{t('settings.languageDetail')}</Text>
             <Segments
               items={[
-                { label: 'ALWAYS QUEEN', value: 'queen' as const },
-                { label: 'CHOOSE', value: 'choose' as const },
+                { label: t('settings.langAuto'), value: 'auto' as const },
+                { label: 'ENGLISH', value: 'en' as const },
+                { label: 'PORTUGUÊS', value: 'pt' as const },
+              ]}
+              value={settings.language}
+              onChange={(v) => setSetting('language', v)}
+            />
+          </View>
+          <Row label={t('settings.sound')} right={<Toggle on={settings.sound} onPress={() => setSetting('sound', !settings.sound)} />} />
+          <Row
+            label={t('settings.click')}
+            detail={t('settings.clickDetail')}
+            right={<Toggle on={settings.clicks} onPress={() => setSetting('clicks', !settings.clicks)} />}
+          />
+          <Row label={t('settings.coords')} detail={t('settings.coordsDetail')} right={<Toggle on={settings.showCoords} onPress={() => setSetting('showCoords', !settings.showCoords)} />} />
+          <View style={{ gap: 8 }}>
+            <Text style={ui.body}>{t('settings.promotion')}</Text>
+            <Text style={ui.muted}>{t('settings.promotionDetail')}</Text>
+            <Segments
+              items={[
+                { label: t('settings.alwaysQueen'), value: 'queen' as const },
+                { label: t('settings.choose'), value: 'choose' as const },
               ]}
               value={settings.promotion}
               onChange={(v) => setSetting('promotion', v)}
             />
           </View>
           <View style={{ gap: 8 }}>
-            <Text style={ui.body}>Computer strength</Text>
-            <Text style={ui.muted}>Auto follows your level and recent results. Easier or Harder shifts it by two steps.</Text>
+            <Text style={ui.body}>{t('settings.botStrength')}</Text>
+            <Text style={ui.muted}>{t('settings.botDetail')}</Text>
             <Segments
               items={[
-                { label: 'EASIER', value: -2 },
-                { label: 'AUTO', value: 0 },
-                { label: 'HARDER', value: 2 },
+                { label: t('settings.easier'), value: -2 },
+                { label: t('settings.auto'), value: 0 },
+                { label: t('settings.harder'), value: 2 },
               ]}
               value={settings.botPreference}
               onChange={(v) => setSetting('botPreference', v)}
             />
           </View>
           <View style={{ gap: 8 }}>
-            <Text style={ui.body}>Daily goal</Text>
+            <Text style={ui.body}>{t('settings.dailyGoal')}</Text>
             <Segments
-              items={[1, 3, 5, 10].map((n) => ({ label: `${n} ${n === 1 ? 'LESSON' : 'LESSONS'}`, value: n }))}
+              items={[1, 3, 5, 10].map((n) => ({ label: n === 1 ? t('settings.lesson1') : t('settings.lessons', { n }), value: n }))}
               value={goal}
               onChange={setGoalTarget}
             />
           </View>
         </Section>
 
-        <Section title="DATA">
+        <Section title={t('settings.data')}>
           <ConfirmButton
-            label="RESET PROGRESS"
-            confirm="TAP AGAIN TO RESET"
+            label={t('settings.reset')}
+            confirm={t('settings.resetConfirm')}
             onConfirm={() => {
               resetProgress();
-              setDone('Progress reset. Your profile and settings stayed.');
+              setDone(t('settings.resetDone'));
             }}
           />
           <ConfirmButton
-            label="DELETE ACCOUNT AND DATA"
-            confirm="TAP AGAIN TO DELETE EVERYTHING"
+            label={t('settings.delete')}
+            confirm={t('settings.deleteConfirm')}
             onConfirm={async () => {
               await deleteRemoteAccount();
               await deleteEverything();
               setName('Player');
-              setDone('Everything was deleted from this device.');
+              setDone(t('settings.deleteDone'));
             }}
           />
           {done ? <Text style={ui.muted}>{done}</Text> : null}
         </Section>
 
-        <Section title="ABOUT">
-          <Row label="Version" detail={Constants.expoConfig?.version ?? '0.1.0'} />
-          <Row label="Privacy policy" detail="Coming before the store release." />
-          <Row label="Terms of use" detail="Coming before the store release." />
+        <Section title={t('settings.about')}>
+          <Row label={t('settings.version')} detail={Constants.expoConfig?.version ?? '0.1.0'} />
+          <Row label={t('settings.privacy')} detail={t('settings.soon')} />
+          <Row label={t('settings.terms')} detail={t('settings.soon')} />
         </Section>
       </ScrollView>
     </View>

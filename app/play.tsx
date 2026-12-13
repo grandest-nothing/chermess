@@ -6,6 +6,7 @@ import { HermSays } from '@/components/lesson/HermSays';
 import { Avatar } from '@/components/ui/Avatar';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { XP } from '@/config/xp';
+import { useT } from '@/i18n';
 import { botFor, botLevelFor, chooseMoveAsync } from '@/lib/engine/bot';
 import { useLevel } from '@/lib/progress';
 import { recordGame, useStore, type GameResult } from '@/lib/store';
@@ -23,12 +24,13 @@ const MIN_MOVES_FOR_LOSS_XP = 5;
 type Mode = 'bot' | 'local';
 type Side = 'w' | 'b' | 'random';
 type Setup = { mode: Mode; color: 'w' | 'b'; level: number };
+type T = ReturnType<typeof useT>;
 
-function line(status: GameStatus, mine: boolean, mode: Mode, thinking: boolean): string {
-  if (status === 'check') return mine ? "You're in check. Get the king out of there." : 'Check. Nice, keep the pressure on.';
-  if (mode === 'bot' && thinking) return "Hmm, it's thinking. Me too, honestly.";
-  if (mode === 'local') return mine ? "White's turn. Tap a piece." : "Black's turn. Take your time, I'm not going anywhere.";
-  return mine ? 'Your move. Check for free pieces first.' : 'Their move.';
+function line(t: T, status: GameStatus, mine: boolean, mode: Mode, thinking: boolean): string {
+  if (status === 'check') return mine ? t('game.checkMine') : t('game.checkTheirs');
+  if (mode === 'bot' && thinking) return t('game.thinkingLine');
+  if (mode === 'local') return mine ? t('game.localWhite') : t('game.localBlack');
+  return mine ? t('game.yourMove') : t('game.theirMove');
 }
 
 export default function Play() {
@@ -37,6 +39,7 @@ export default function Play() {
 }
 
 function Lobby({ onStart }: { onStart: (s: Setup) => void }) {
+  const t = useT();
   const top = useTopInset();
   const insets = useSafeAreaInsets();
   const lvl = useLevel();
@@ -49,26 +52,23 @@ function Lobby({ onStart }: { onStart: (s: Setup) => void }) {
     const color = side === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : side;
     onStart({ mode, color: mode === 'local' ? 'w' : color, level });
   };
+  const extra = pref ? t(pref > 0 ? 'play.extraHarder' : 'play.extraEasier') : '';
   return (
     <ScrollView style={s.screen} contentContainerStyle={[s.lobby, { paddingTop: top, paddingBottom: insets.bottom + 24 }]}>
       <View style={s.topRow}>
         <PressableScale onPress={() => leave('/')} style={[ui.button, ui.secondary, s.small]}>
-          <Text style={ui.buttonText}>BACK</Text>
+          <Text style={ui.buttonText}>{t('play.back')}</Text>
         </PressableScale>
       </View>
-      <Text style={ui.h1}>Play the computer</Text>
+      <Text style={ui.h1}>{t('play.title')}</Text>
       <View style={[ui.card, s.opp]}>
-        <Text style={ui.eyebrow}>YOUR OPPONENT</Text>
+        <Text style={ui.eyebrow}>{t('play.opponent')}</Text>
         <Text style={s.oppName}>{opp.name}</Text>
-        <Text style={ui.muted}>
-          Level {opp.level} of 10, about {opp.rating} rating
-        </Text>
+        <Text style={ui.muted}>{t('play.levelInfo', { level: opp.level, rating: opp.rating })}</Text>
         <Text style={ui.body}>{opp.line}</Text>
-        <Text style={[ui.muted, { marginTop: 6 }]}>
-          Picked from your level{pref ? ` and your ${pref > 0 ? 'Harder' : 'Easier'} setting` : ''}. Two wins in a row make it tougher, two losses make it gentler.
-        </Text>
+        <Text style={[ui.muted, { marginTop: 6 }]}>{t('play.picked', { extra })}</Text>
       </View>
-      <Text style={ui.eyebrow}>PLAY AS</Text>
+      <Text style={ui.eyebrow}>{t('play.playAs')}</Text>
       <View style={s.row}>
         {(['w', 'b', 'random'] as Side[]).map((c) => (
           <PressableScale
@@ -77,26 +77,25 @@ function Lobby({ onStart }: { onStart: (s: Setup) => void }) {
             containerStyle={{ flex: 1 }}
             style={[ui.button, side === c ? s.chosen : ui.secondary]}
           >
-            <Text style={[ui.buttonText, side === c && { color: colors.ink }]}>{c === 'w' ? 'WHITE' : c === 'b' ? 'BLACK' : 'RANDOM'}</Text>
+            <Text style={[ui.buttonText, side === c && { color: colors.ink }]}>{c === 'w' ? t('play.white') : c === 'b' ? t('play.black') : t('play.random')}</Text>
           </PressableScale>
         ))}
       </View>
       <PressableScale onPress={() => start('bot')} style={[ui.button, ui.primary]}>
-        <Text style={[ui.buttonText, { color: colors.ink }]}>START GAME</Text>
+        <Text style={[ui.buttonText, { color: colors.ink }]}>{t('play.start')}</Text>
       </PressableScale>
       <PressableScale onPress={() => start('local')} style={[ui.button, ui.secondary]}>
-        <Text style={ui.buttonText}>PASS AND PLAY ON THIS PHONE</Text>
+        <Text style={ui.buttonText}>{t('play.passAndPlay')}</Text>
       </PressableScale>
       {bot.wins + bot.losses + bot.draws > 0 ? (
-        <Text style={[ui.muted, { textAlign: 'center' }]}>
-          Record vs computer: {bot.wins} W, {bot.losses} L, {bot.draws} D
-        </Text>
+        <Text style={[ui.muted, { textAlign: 'center' }]}>{t('play.record', { w: bot.wins, l: bot.losses, d: bot.draws })}</Text>
       ) : null}
     </ScrollView>
   );
 }
 
 function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
+  const t = useT();
   const { width } = useWindowDimensions();
   const top = useTopInset();
   const insets = useSafeAreaInsets();
@@ -123,12 +122,14 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
     setResult({ result: res, why, xp });
   };
 
+  const sideName = (c: 'w' | 'b') => t(c === 'w' ? 'game.whiteName' : 'game.blackName');
+
   const judge = () => {
     if (!game.isGameOver()) return false;
     const winner = game.winner();
-    if (!vsBot) setResult({ result: 'draw', why: winner ? `${winner === 'w' ? 'White' : 'Black'} wins by checkmate.` : 'Draw.', xp: 0 });
-    else if (winner) end(winner === setup.color ? 'win' : 'loss', 'by checkmate');
-    else end('draw', game.status === 'stalemate' ? 'by stalemate' : 'by draw rules');
+    if (!vsBot) setResult({ result: 'draw', why: winner ? t('game.localWins', { side: sideName(winner) }) : t('game.localDraw'), xp: 0 });
+    else if (winner) end(winner === setup.color ? 'win' : 'loss', t('game.whyCheckmate'));
+    else end('draw', game.status === 'stalemate' ? t('game.whyStalemate') : t('game.whyRules'));
     return true;
   };
 
@@ -160,12 +161,12 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
 
   const resign = () => {
     if (result) return;
-    if (vsBot) end('loss', 'by resignation');
-    else setResult({ result: 'draw', why: `${game.turn === 'w' ? 'White' : 'Black'} resigned.`, xp: 0 });
+    if (vsBot) end('loss', t('game.whyResign'));
+    else setResult({ result: 'draw', why: t('game.localResigned', { side: sideName(game.turn) }), xp: 0 });
   };
 
   const mine = vsBot ? game.turn === setup.color : game.turn === 'w';
-  const title = !result ? '' : !vsBot ? 'Game over' : result.result === 'win' ? 'You won' : result.result === 'loss' ? 'You lost' : 'Draw';
+  const title = !result ? '' : !vsBot ? t('game.over') : result.result === 'win' ? t('game.won') : result.result === 'loss' ? t('game.lost') : t('game.draw');
 
   return (
     <View style={[s.screen, { paddingTop: top }]}>
@@ -173,10 +174,10 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
         {!result ? (
           <>
             <PressableScale onPress={resign} style={[ui.button, ui.secondary, s.mini]}>
-              <Text style={s.miniText}>RESIGN</Text>
+              <Text style={s.miniText}>{t('game.resign')}</Text>
             </PressableScale>
             <PressableScale onPress={onExit} style={[ui.button, ui.secondary, s.mini]}>
-              <Text style={s.miniText}>LEAVE</Text>
+              <Text style={s.miniText}>{t('game.leave')}</Text>
             </PressableScale>
           </>
         ) : null}
@@ -188,11 +189,11 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
       >
         <View style={[s.game, { width: w }]}>
           {!result ? (
-            <HermSays text={line(game.status, mine, setup.mode, thinking)} face={game.status === 'check' ? 'worried' : 'happy'} size={52} />
+            <HermSays text={line(t, game.status, mine, setup.mode, thinking)} face={game.status === 'check' ? 'worried' : 'happy'} size={52} />
           ) : null}
           <View style={s.player}>
-            <Text style={ui.h2}>{vsBot ? bot.name : setup.color === 'w' ? 'Black' : 'White'}</Text>
-            <Text style={ui.muted}>{vsBot ? (thinking ? 'Thinking...' : `${bot.rating}`) : ''}</Text>
+            <Text style={ui.h2}>{vsBot ? bot.name : setup.color === 'w' ? sideName('b') : sideName('w')}</Text>
+            <Text style={ui.muted}>{vsBot ? (thinking ? t('game.thinking') : `${bot.rating}`) : ''}</Text>
           </View>
           <Board game={game} orientation={vsBot ? setup.color : 'w'} showCoords={coords} />
           <View style={s.player}>
@@ -202,22 +203,22 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
                 <Text style={ui.h2} numberOfLines={1}>{profile.name}</Text>
               </View>
             ) : (
-              <Text style={ui.h2}>White</Text>
+              <Text style={ui.h2}>{sideName('w')}</Text>
             )}
-            <Text style={ui.muted}>{vsBot ? (setup.color === 'w' ? 'White' : 'Black') : ''}</Text>
+            <Text style={ui.muted}>{vsBot ? sideName(setup.color) : ''}</Text>
           </View>
 
           {result ? (
             <View style={[ui.card, s.result]}>
               <Text style={ui.h1}>{title}</Text>
-              <Text style={ui.body}>{vsBot ? `${result.why[0].toUpperCase()}${result.why.slice(1)}.` : result.why}</Text>
-              {vsBot ? <Text style={ui.muted}>+{result.xp} XP</Text> : null}
+              <Text style={ui.body}>{result.why}</Text>
+              {vsBot ? <Text style={ui.muted}>{t('game.xp', { xp: result.xp })}</Text> : null}
               <View style={s.row}>
                 <PressableScale onPress={onExit} containerStyle={{ flex: 1 }} style={[ui.button, ui.primary]}>
-                  <Text style={[ui.buttonText, { color: colors.ink }]}>NEW GAME</Text>
+                  <Text style={[ui.buttonText, { color: colors.ink }]}>{t('game.newGame')}</Text>
                 </PressableScale>
                 <PressableScale onPress={() => leave('/')} containerStyle={{ flex: 1 }} style={[ui.button, ui.secondary]}>
-                  <Text style={ui.buttonText}>DONE</Text>
+                  <Text style={ui.buttonText}>{t('game.done')}</Text>
                 </PressableScale>
               </View>
             </View>

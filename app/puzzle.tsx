@@ -6,6 +6,7 @@ import { Board } from '@/components/board/Board';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { dailyPuzzle, puzzleById } from '@/content/puzzles';
 import { hermLine } from '@/content/herm';
+import { useT } from '@/i18n';
 import { getState, recordLoss, solvePuzzle, useStore } from '@/lib/store';
 import { useChessGame } from '@/lib/useChessGame';
 import { leave } from '@/lib/nav';
@@ -19,6 +20,7 @@ const PUZZLE_XP = 50;
 type Phase = 'idle' | 'wrong' | 'solved';
 
 export default function PuzzleScreen() {
+  const t = useT();
   const params = useLocalSearchParams<{ id?: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const puzzle = (id ? puzzleById(id) : undefined) ?? dailyPuzzle();
@@ -68,11 +70,11 @@ export default function PuzzleScreen() {
     }
     setPhase('wrong');
     setLine(hermLine('wrong'));
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       game.reset();
       setPhase('idle');
     }, 1000);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
@@ -87,18 +89,18 @@ export default function PuzzleScreen() {
       </View>
       {phase === 'solved' ? (
         <Animated.View entering={FadeInDown.duration(320)} style={[ui.card, s.wide, s.solved]}>
-          <Text style={ui.h2}>Solved</Text>
-          <Text style={ui.muted}>{earned ? `+${earned} XP` : 'Already solved, so no new XP.'}</Text>
+          <Text style={ui.h2}>{t('puzzle.solved')}</Text>
+          <Text style={ui.muted}>{earned ? t('game.xp', { xp: earned }) : t('puzzle.already')}</Text>
           <PressableScale style={[ui.button, ui.primary]} onPress={() => leave('/puzzles')}>
-            <Text style={ui.buttonText}>Done</Text>
+            <Text style={ui.buttonText}>{t('puzzle.done')}</Text>
           </PressableScale>
         </Animated.View>
       ) : (
         <>
-          {leaving ? <Text style={[ui.muted, s.wide, { textAlign: 'center' }]}>Leaving now counts as a loss. Tap again to leave, or keep trying.</Text> : null}
+          {leaving ? <Text style={[ui.muted, s.wide, { textAlign: 'center' }]}>{t('puzzle.leaveNote')}</Text> : null}
           <View style={[s.row, s.wide]}>
             <PressableScale style={[ui.button, leaving ? s.danger : ui.secondary, { flex: 1 }]} onPress={onBack}>
-              <Text style={ui.buttonText}>{leaving ? 'Leave (loss)' : 'Back'}</Text>
+              <Text style={ui.buttonText}>{leaving ? t('puzzle.leaveLoss') : t('puzzle.back')}</Text>
             </PressableScale>
             <PressableScale
               style={[ui.button, ui.secondary, { flex: 1 }]}
@@ -107,7 +109,7 @@ export default function PuzzleScreen() {
                 setPhase('idle');
               }}
             >
-              <Text style={ui.buttonText}>Reset</Text>
+              <Text style={ui.buttonText}>{t('puzzle.reset')}</Text>
             </PressableScale>
           </View>
         </>

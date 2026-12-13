@@ -11,6 +11,7 @@ import { XP } from '@/config/xp';
 import { section1 } from '@/content/section1';
 import type { Exercise } from '@/content/types';
 import { hermLine } from '@/content/herm';
+import { useT } from '@/i18n';
 import { completeNode, getState, recordLoss, REPLAYS_PER_DAY } from '@/lib/store';
 import { leave } from '@/lib/nav';
 import { useTopInset } from '@/lib/useTopInset';
@@ -37,6 +38,7 @@ function Heart({ full }: { full: boolean }) {
 }
 
 export default function LessonScreen() {
+  const t = useT();
   const { node } = useLocalSearchParams<{ node: string }>();
   const g = Number(node);
   const unit = section1[Math.floor(g / 10)];
@@ -59,7 +61,7 @@ export default function LessonScreen() {
   // A test you already passed can be replayed and left freely; only a test you haven't passed can count as a loss.
   const wasPassed = useRef(getState().completed.includes(g));
   const missed = useRef(new Set<number>());
-  const [reward, setReward] = useState<{ xp: number; score: number; first: boolean; left: number } | null>(null);
+  const [reward, setReward] = useState<{ xp: number; score: number; first: boolean; left: number; skipped: number; bonus: number } | null>(null);
 
   const ex = lesson?.exercises[idx];
   const graded = useMemo(() => lesson?.exercises.filter((e) => e.kind !== 'info').length ?? 0, [lesson]);
@@ -80,9 +82,9 @@ export default function LessonScreen() {
   if (!lesson || !ex) {
     return (
       <View style={[s.screen, { paddingTop: top }]}>
-        <HermSays text="That lesson isn't here yet." face="worried" />
+        <HermSays text={t('lesson.missing')} face="worried" />
         <PressableScale onPress={() => leave('/learn')} style={[ui.button, ui.secondary, { marginTop: 20 }]}>
-          <Text style={ui.buttonText}>Back</Text>
+          <Text style={ui.buttonText}>{t('lesson.back')}</Text>
         </PressableScale>
       </View>
     );
@@ -106,7 +108,7 @@ export default function LessonScreen() {
     const score = graded ? Math.round(((graded - missed.current.size) / graded) * 100) : 100;
     const base = isTest ? XP.test : XP.lesson;
     const r = completeNode(g, score, base);
-    setReward({ xp: r.xp, score, first: r.firstTime, left: r.replaysLeft });
+    setReward({ xp: r.xp, score, first: r.firstTime, left: r.replaysLeft, skipped: r.skipped, bonus: r.bonus });
     setPhase('end');
   };
 
@@ -152,29 +154,32 @@ export default function LessonScreen() {
     const replayNote = reward.first
       ? null
       : reward.xp > 0
-        ? `Replay: reduced XP, and less each time. ${reward.left} paid ${reward.left === 1 ? 'replay' : 'replays'} left today.`
-        : `You've used today's ${REPLAYS_PER_DAY} paid replays, so no XP this time. Your best score is kept. Come back tomorrow!`;
+        ? reward.left === 1
+          ? t('lesson.replayOne')
+          : t('lesson.replayMany', { n: reward.left })
+        : t('lesson.replayNone', { n: REPLAYS_PER_DAY });
     return (
       <View style={[s.screen, s.center, { paddingTop: top, paddingBottom: insets.bottom + 20 }]}>
         <Svg width={150} height={204} viewBox="0 0 100 136">
           <Herm face="proud" />
         </Svg>
-        <Text style={[ui.h1, s.centerText]}>{isTest ? 'Test passed' : 'Lesson done'}</Text>
+        <Text style={[ui.h1, s.centerText]}>{isTest ? t('lesson.testPassed') : t('lesson.done')}</Text>
         <Text style={[ui.body, s.centerText]}>{lesson.title}</Text>
         <View style={s.stats}>
           <View style={[ui.card, s.stat]}>
-            <Text style={ui.eyebrow}>XP</Text>
+            <Text style={ui.eyebrow}>{t('lesson.xp')}</Text>
             <Text style={ui.h1}>+{reward.xp}</Text>
           </View>
           <View style={[ui.card, s.stat]}>
-            <Text style={ui.eyebrow}>ACCURACY</Text>
+            <Text style={ui.eyebrow}>{t('lesson.accuracy')}</Text>
             <Text style={ui.h1}>{reward.score}%</Text>
           </View>
         </View>
+        {reward.skipped > 0 ? <Text style={[ui.muted, s.centerText]}>{t('lesson.skipped', { n: reward.skipped, xp: reward.bonus })}</Text> : null}
         {replayNote ? <Text style={[ui.muted, s.centerText]}>{replayNote}</Text> : null}
-        {isTest ? <Text style={[ui.muted, s.centerText]}>The next unit is open.</Text> : null}
+        {isTest ? <Text style={[ui.muted, s.centerText]}>{t('lesson.nextUnit')}</Text> : null}
         <PressableScale onPress={() => leave('/learn')} containerStyle={{ alignSelf: 'stretch' }} style={[ui.button, ui.primary]}>
-          <Text style={[ui.buttonText, { color: colors.ink }]}>CONTINUE</Text>
+          <Text style={[ui.buttonText, { color: colors.ink }]}>{t('lesson.continue')}</Text>
         </PressableScale>
       </View>
     );
@@ -186,13 +191,13 @@ export default function LessonScreen() {
         <Svg width={130} height={177} viewBox="0 0 100 136">
           <Herm face="worried" />
         </Svg>
-        <Text style={[ui.h1, s.centerText]}>Out of hearts</Text>
-        <Text style={[ui.body, s.centerText]}>Tests give you three mistakes. Run it again, or practice the lessons first.</Text>
+        <Text style={[ui.h1, s.centerText]}>{t('lesson.outTitle')}</Text>
+        <Text style={[ui.body, s.centerText]}>{t('lesson.outBody')}</Text>
         <PressableScale onPress={retry} containerStyle={{ alignSelf: 'stretch' }} style={[ui.button, ui.primary]}>
-          <Text style={[ui.buttonText, { color: colors.ink }]}>TRY AGAIN</Text>
+          <Text style={[ui.buttonText, { color: colors.ink }]}>{t('lesson.tryAgain')}</Text>
         </PressableScale>
         <PressableScale onPress={() => leave('/learn')} containerStyle={{ alignSelf: 'stretch' }} style={[ui.button, ui.secondary]}>
-          <Text style={ui.buttonText}>BACK TO PATH</Text>
+          <Text style={ui.buttonText}>{t('lesson.backToPath')}</Text>
         </PressableScale>
       </View>
     );
@@ -219,7 +224,7 @@ export default function LessonScreen() {
       </View>
       {leaving ? (
         <View style={[ui.card, s.leaveNote, { width: w }]}>
-          <Text style={ui.muted}>Leaving a test counts as a loss. Tap the X again to leave, or keep going.</Text>
+          <Text style={ui.muted}>{t('lesson.leaveNote')}</Text>
         </View>
       ) : null}
 
@@ -244,7 +249,7 @@ export default function LessonScreen() {
         />
         {hint && ex.kind !== 'info' ? (
           <View style={[ui.card, s.hint]}>
-            <Text style={ui.eyebrow}>HINT</Text>
+            <Text style={ui.eyebrow}>{t('lesson.hint')}</Text>
             <Text style={ui.body}>{ex.hint}</Text>
           </View>
         ) : null}
@@ -253,11 +258,11 @@ export default function LessonScreen() {
       <View style={[s.footer, { width: w, paddingBottom: insets.bottom + 16 }]}>
         {ex.kind === 'info' || phase === 'right' ? (
           <PressableScale onPress={next} containerStyle={{ flex: 1 }} style={[ui.button, ui.primary]}>
-            <Text style={[ui.buttonText, { color: colors.ink }]}>{idx + 1 >= lesson.exercises.length ? 'FINISH' : 'CONTINUE'}</Text>
+            <Text style={[ui.buttonText, { color: colors.ink }]}>{idx + 1 >= lesson.exercises.length ? t('lesson.finish') : t('lesson.continue')}</Text>
           </PressableScale>
         ) : (
           <PressableScale onPress={() => setHint(true)} disabled={hint} containerStyle={{ flex: 1 }} style={[ui.button, ui.secondary, hint && { opacity: 0.5 }]}>
-            <Text style={ui.buttonText}>HINT</Text>
+            <Text style={ui.buttonText}>{t('lesson.hint')}</Text>
           </PressableScale>
         )}
       </View>
