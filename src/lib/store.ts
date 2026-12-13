@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { XP } from '@/config/xp';
 
 // One small app-wide store, saved on the device (localStorage on web, AsyncStorage on phones).
 // When accounts go live, the same shape syncs to the backend; see docs/ACCOUNTS.md.
@@ -111,6 +112,19 @@ export function setState(update: (s: State) => State) {
   persist();
 }
 
+// Passing a test means you know everything before it. Every lesson and test before this node that is not
+// done yet counts as done, and pays its normal first-time XP.
+function skippedBelow(s: State, node: number): { nodes: number[]; xp: number } {
+  const nodes: number[] = [];
+  let xp = 0;
+  for (let g = 0; g < node; g++) {
+    if (s.completed.includes(g)) continue;
+    nodes.push(g);
+    xp += g % 10 === 9 ? XP.test : XP.lesson;
+  }
+  return { nodes, xp };
+}
+
 export async function hydrate() {
   if (state.hydrated) return;
   try {
@@ -142,6 +156,15 @@ export async function hydrate() {
   if (state.week.key !== weekKey()) state = { ...state, week: { key: weekKey(), xp: 0 } };
   if (state.pvp.month !== monthKey()) state = { ...state, pvp: { month: monthKey(), xp: 0 } };
   if (state.daily.day !== dayKey()) state = { ...state, daily: { day: dayKey(), lessons: 0, replays: 0 } };
+  // Progress saved before this rule existed: finish everything behind the furthest passed test, once.
+  const passedTests = state.completed.filter((g) => g % 10 === 9);
+  if (passedTests.length) {
+    const { nodes, xp } = skippedBelow(state, Math.max(...passedTests));
+    if (nodes.length) {
+      state = { ...state, completed: [...state.completed, ...nodes], ...gain(state, xp) };
+      persist();
+    }
+  }
   emit();
 }
 
@@ -202,23 +225,26 @@ export function replaysUsedToday(): number {
 // Marks a lesson or test node as done. The first finish pays full XP. Replays pay a shrinking share
 // (50%, 30%, 15%) and only the first 3 replays each day pay; after that a replay gives no XP.
 // Replays always keep the best score.
-export function completeNode(node: number, score: number, xp: number): { firstTime: boolean; xp: number; replaysLeft: number } {
+// Passing a test for the first time also completes every lesson and test before it and pays their XP.
+// The returned xp is the total, including that bonus.
+export function completeNode(node: number, score: number, xp: number): { firstTime: boolean; xp: number; replaysLeft: number; skipped: number; bonus: number } {
   const firstTime = !state.completed.includes(node);
   const used = replaysUsedToday();
   const paid = firstTime ? xp : used < REPLAYS_PER_DAY ? Math.round(xp * REPLAY_FACTORS[used]) : 0;
   const usedAfter = !firstTime && paid > 0 ? used + 1 : used;
+  const skip = firstTime && node % 10 === 9 ? skippedBelow(state, node) : { nodes: [] as number[], xp: 0 };
   setState((s) => {
     const t = touchDay(s);
     const key = String(node);
     return {
       ...t,
-      completed: firstTime ? [...t.completed, node] : t.completed,
+      completed: firstTime ? [...t.completed, node, ...skip.nodes.filter((g) => !t.completed.includes(g))] : t.completed,
       scores: { ...t.scores, [key]: Math.max(t.scores[key] ?? 0, score) },
-      ...gain(t, paid),
+      ...gain(t, paid + skip.xp),
       daily: { ...t.daily, lessons: t.daily.lessons + (firstTime || paid > 0 ? 1 : 0), replays: usedAfter },
     };
   });
-  return { firstTime, xp: paid, replaysLeft: Math.max(0, REPLAYS_PER_DAY - usedAfter) };
+  return { firstTime, xp: paid + skip.xp, replaysLeft: Math.max(0, REPLAYS_PER_DAY - usedAfter), skipped: skip.nodes.length, bonus: skip.xp };
 }
 
 export function solvePuzzle(id: string, xp: number): { firstTime: boolean } {
