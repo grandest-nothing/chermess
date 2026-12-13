@@ -10,10 +10,11 @@ import { solvePuzzle, useStore } from '@/lib/store';
 import { useChessGame } from '@/lib/useChessGame';
 import { leave } from '@/lib/nav';
 import { useTopInset } from '@/lib/useTopInset';
-
-const PUZZLE_XP = 5;
 import { colors } from '@/theme/colors';
 import { ui } from '@/theme/ui';
+
+// Same x10 scale as lessons (60) and bot games (100).
+const PUZZLE_XP = 50;
 
 type Phase = 'idle' | 'wrong' | 'solved';
 

@@ -1,26 +1,27 @@
 // Sample leaderboard names until online play exists. The player's own row is added from real progress.
+// XP values are on the same x10 scale as the real game.
 export type Player = { name: string; xp: number; you?: boolean };
 
 export const weekly: Player[] = [
-  { name: 'Rooklift', xp: 1840 },
-  { name: 'Quietbishop', xp: 1625 },
-  { name: 'Pawnsalot', xp: 1410 },
-  { name: 'Mara K', xp: 1190 },
-  { name: 'Tempo', xp: 1015 },
-  { name: 'Gambit Gus', xp: 760 },
-  { name: 'Nova', xp: 480 },
-  { name: 'Castle Kid', xp: 330 },
-  { name: 'Zed', xp: 210 },
+  { name: 'Rooklift', xp: 18400 },
+  { name: 'Quietbishop', xp: 16250 },
+  { name: 'Pawnsalot', xp: 14100 },
+  { name: 'Mara K', xp: 11900 },
+  { name: 'Tempo', xp: 10150 },
+  { name: 'Gambit Gus', xp: 7600 },
+  { name: 'Nova', xp: 4800 },
+  { name: 'Castle Kid', xp: 3300 },
+  { name: 'Zed', xp: 2100 },
 ];
 
 export const allTime: Player[] = [
-  { name: 'Quietbishop', xp: 18420 },
-  { name: 'Rooklift', xp: 16905 },
-  { name: 'Mara K', xp: 14120 },
-  { name: 'Pawnsalot', xp: 11380 },
-  { name: 'Tempo', xp: 9760 },
-  { name: 'Gambit Gus', xp: 7210 },
-  { name: 'Nova', xp: 5540 },
-  { name: 'Castle Kid', xp: 3180 },
-  { name: 'Zed', xp: 1450 },
+  { name: 'Quietbishop', xp: 184200 },
+  { name: 'Rooklift', xp: 169050 },
+  { name: 'Mara K', xp: 141200 },
+  { name: 'Pawnsalot', xp: 113800 },
+  { name: 'Tempo', xp: 97600 },
+  { name: 'Gambit Gus', xp: 72100 },
+  { name: 'Nova', xp: 55400 },
+  { name: 'Castle Kid', xp: 31800 },
+  { name: 'Zed', xp: 14500 },
 ];

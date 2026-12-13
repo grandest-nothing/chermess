@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
-import Svg from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Herm, type Face } from '@/components/art/Herm';
+import { Avatar, AVATAR_KINDS } from '@/components/ui/Avatar';
+import { BackButton } from '@/components/ui/BackButton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { availability, deleteRemoteAccount, PROVIDERS, signIn, type ProviderInfo } from '@/lib/auth';
 import {
@@ -21,8 +21,6 @@ import { leave } from '@/lib/nav';
 import { useTopInset } from '@/lib/useTopInset';
 import { colors } from '@/theme/colors';
 import { ui } from '@/theme/ui';
-
-const AVATARS: Face[] = ['happy', 'excited', 'smug', 'determined', 'wink', 'proud'];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -137,9 +135,7 @@ export default function Settings() {
   return (
     <View style={[s.screen, { paddingTop: top }]}>
       <View style={s.header}>
-        <PressableScale onPress={() => leave('/')} style={[ui.button, ui.secondary, s.back]}>
-          <Text style={ui.buttonText}>BACK</Text>
-        </PressableScale>
+        <BackButton onPress={() => leave('/')} />
         <Text style={ui.h1}>Settings</Text>
       </View>
       <ScrollView contentContainerStyle={[s.body, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}>
@@ -157,11 +153,9 @@ export default function Settings() {
           />
           <Text style={ui.muted}>Avatar</Text>
           <View style={s.avatars}>
-            {AVATARS.map((f, i) => (
-              <PressableScale key={f} onPress={() => setAvatar(i)} style={[s.avatar, profile.avatar === i && s.avatarOn]}>
-                <Svg width={40} height={54} viewBox="0 0 100 136">
-                  <Herm face={f} />
-                </Svg>
+            {AVATAR_KINDS.map((k, i) => (
+              <PressableScale key={k} onPress={() => setAvatar(i)} style={[s.avatar, profile.avatar === i && s.avatarOn]}>
+                <Avatar index={i} size={60} />
               </PressableScale>
             ))}
           </View>
@@ -241,7 +235,6 @@ export default function Settings() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, width: '100%', maxWidth: 560, alignSelf: 'center', paddingBottom: 8 },
-  back: { paddingVertical: 10, paddingHorizontal: 16 },
   body: { paddingHorizontal: 16, gap: 18, width: '100%', maxWidth: 560, alignSelf: 'center', paddingTop: 8 },
   section: { gap: 8 },
   card: { gap: 12 },
@@ -256,8 +249,8 @@ const s = StyleSheet.create({
     fontSize: 16,
     fontFamily: 'Rakkas_400Regular',
   },
-  avatars: { flexDirection: 'row', gap: 8 },
-  avatar: { flex: 1, height: 60, borderRadius: 16, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: 'transparent' },
+  avatars: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  avatar: { padding: 3, borderRadius: 22, borderWidth: 3, borderColor: 'transparent' },
   avatarOn: { borderColor: colors.amber },
   toggle: { width: 52, height: 30, borderRadius: 15, backgroundColor: colors.bg, padding: 3, justifyContent: 'center' },
   toggleOn: { backgroundColor: colors.success },
