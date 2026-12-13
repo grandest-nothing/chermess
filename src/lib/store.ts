@@ -8,6 +8,7 @@ export type Provider = 'apple' | 'google' | 'instagram';
 export type LinkedAccount = { provider: Provider; id: string; email?: string; name?: string; linkedAt: string };
 export type GameResult = 'win' | 'loss' | 'draw';
 export type GameRecord = { at: string; botLevel: number; color: 'w' | 'b'; result: GameResult; moves: number };
+export type LossKind = 'test' | 'puzzle' | 'pvp';
 
 // Replaying a lesson pays a shrinking share of its XP, and only 3 replays a day pay at all.
 export const REPLAYS_PER_DAY = 3;
@@ -32,7 +33,15 @@ export type State = {
   goalTarget: number;
   solvedPuzzles: string[];
   bot: { form: number; run: number; wins: number; losses: number; draws: number; games: GameRecord[] };
-  settings: { sound: boolean; botPreference: number; showCoords: boolean };
+  // Lost unit tests, abandoned puzzles and forfeited PvP games. Leaving one of these early counts as a loss.
+  stats: { testLosses: number; puzzleLosses: number; pvpLosses: number };
+  settings: {
+    sound: boolean;
+    clicks: boolean;
+    botPreference: number;
+    showCoords: boolean;
+    promotion: 'queen' | 'choose';
+  };
 };
 
 const KEY = 'chermess.state.v1';
@@ -71,7 +80,8 @@ function initial(): State {
     goalTarget: 3,
     solvedPuzzles: [],
     bot: { form: 0, run: 0, wins: 0, losses: 0, draws: 0, games: [] },
-    settings: { sound: true, botPreference: 0, showCoords: true },
+    stats: { testLosses: 0, puzzleLosses: 0, pvpLosses: 0 },
+    settings: { sound: true, clicks: true, botPreference: 0, showCoords: true, promotion: 'queen' },
   };
 }
 
@@ -117,6 +127,7 @@ export async function hydrate() {
         week: { ...base.week, ...saved.week },
         pvp: { ...base.pvp, ...saved.pvp },
         daily: { ...base.daily, ...saved.daily },
+        stats: { ...base.stats, ...saved.stats },
         settings: { ...base.settings, ...saved.settings },
         hydrated: true,
       };
@@ -172,6 +183,15 @@ export function addPvpXp(amount: number) {
     const month = monthKey();
     const pvp = s.pvp.month === month ? s.pvp : { month, xp: 0 };
     return { ...s, xp: Math.max(0, s.xp + amount), pvp: { month, xp: Math.max(0, pvp.xp + amount) } };
+  });
+}
+
+// Counts a loss for a unit test, a puzzle or a PvP game. Leaving one of these early is a loss too.
+export function recordLoss(kind: LossKind) {
+  setState((s) => {
+    const t = touchDay(s);
+    const key = kind === 'test' ? 'testLosses' : kind === 'puzzle' ? 'puzzleLosses' : 'pvpLosses';
+    return { ...t, stats: { ...t.stats, [key]: t.stats[key] + 1 } };
   });
 }
 

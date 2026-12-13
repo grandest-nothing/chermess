@@ -178,6 +178,18 @@ export default function Settings() {
           <Row label="Sound" right={<Toggle on={settings.sound} onPress={() => setSetting('sound', !settings.sound)} />} />
           <Row label="Board coordinates" detail="Letters and numbers on the board edge." right={<Toggle on={settings.showCoords} onPress={() => setSetting('showCoords', !settings.showCoords)} />} />
           <View style={{ gap: 8 }}>
+            <Text style={ui.body}>Pawn promotion</Text>
+            <Text style={ui.muted}>When a pawn reaches the last row: always become a queen, or choose the piece each time.</Text>
+            <Segments
+              items={[
+                { label: 'ALWAYS QUEEN', value: 'queen' as const },
+                { label: 'CHOOSE', value: 'choose' as const },
+              ]}
+              value={settings.promotion}
+              onChange={(v) => setSetting('promotion', v)}
+            />
+          </View>
+          <View style={{ gap: 8 }}>
             <Text style={ui.body}>Computer strength</Text>
             <Text style={ui.muted}>Auto follows your level and recent results. Easier or Harder shifts it by two steps.</Text>
             <Segments

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Board } from '@/components/board/Board';
 import { HermSays } from '@/components/lesson/HermSays';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { XP } from '@/config/xp';
 import { botFor, botLevelFor, chooseMoveAsync } from '@/lib/engine/bot';
 import { useLevel } from '@/lib/progress';
 import { recordGame, useStore, type GameResult } from '@/lib/store';
@@ -13,8 +14,10 @@ import { useTopInset } from '@/lib/useTopInset';
 import { colors } from '@/theme/colors';
 import { ui } from '@/theme/ui';
 
-// XP for games against the computer. Small on purpose: lessons stay the main way to level up.
-const BOT_XP: Record<GameResult, number> = { win: 10, draw: 4, loss: 0 };
+// XP for games against the computer (same x10 scale as lessons). Losses pay a little for trying,
+// but a loss in fewer than 5 moves pays nothing, so resigning at once can't be farmed.
+const BOT_XP: Record<GameResult, number> = { win: XP.botWin, draw: XP.botDraw, loss: XP.botLoss };
+const MIN_MOVES_FOR_LOSS_XP = 5;
 
 type Mode = 'bot' | 'local';
 type Side = 'w' | 'b' | 'random';
@@ -97,6 +100,7 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
   const top = useTopInset();
   const insets = useSafeAreaInsets();
   const coords = useStore((s) => s.settings.showCoords);
+  const promotion = useStore((s) => s.settings.promotion);
   const w = Math.min(width - 32, 520);
   const bot = botFor(setup.level);
   const vsBot = setup.mode === 'bot';
@@ -111,8 +115,9 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
   );
 
   const end = (res: GameResult, why: string) => {
-    const xp = vsBot ? BOT_XP[res] : 0;
-    if (vsBot) recordGame({ botLevel: setup.level, color: setup.color, result: res, moves: Math.ceil(game.history().length / 2) }, xp);
+    const moves = Math.ceil(game.history().length / 2);
+    const xp = vsBot ? (res === 'loss' && moves < MIN_MOVES_FOR_LOSS_XP ? 0 : BOT_XP[res]) : 0;
+    if (vsBot) recordGame({ botLevel: setup.level, color: setup.color, result: res, moves }, xp);
     setResult({ result: res, why, xp });
   };
 
@@ -138,6 +143,7 @@ function Game({ setup, onExit }: { setup: Setup; onExit: () => void }) {
   const game = useChessGame(undefined, {
     player: vsBot ? setup.color : 'both',
     locked: thinking || !!result,
+    promotion,
     onMove: () => {
       if (judge()) return;
       if (vsBot) botMove();
