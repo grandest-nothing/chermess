@@ -11,7 +11,7 @@ import { XP } from '@/config/xp';
 import { section1 } from '@/content/section1';
 import type { Exercise } from '@/content/types';
 import { hermLine } from '@/content/herm';
-import { completeNode } from '@/lib/store';
+import { completeNode, REPLAYS_PER_DAY } from '@/lib/store';
 import { leave } from '@/lib/nav';
 import { useTopInset } from '@/lib/useTopInset';
 import { colors } from '@/theme/colors';
@@ -55,7 +55,7 @@ export default function LessonScreen() {
   const [line, setLine] = useState<{ text: string; face: Face; tone: 'plain' | 'good' | 'bad' } | null>(null);
   const [say, setSay] = useState<string | null>(null);
   const missed = useRef(new Set<number>());
-  const [reward, setReward] = useState<{ xp: number; score: number; first: boolean } | null>(null);
+  const [reward, setReward] = useState<{ xp: number; score: number; first: boolean; left: number } | null>(null);
 
   const ex = lesson?.exercises[idx];
   const graded = useMemo(() => lesson?.exercises.filter((e) => e.kind !== 'info').length ?? 0, [lesson]);
@@ -79,9 +79,9 @@ export default function LessonScreen() {
 
   const finishLesson = () => {
     const score = graded ? Math.round(((graded - missed.current.size) / graded) * 100) : 100;
-    const xp = isTest ? XP.test : XP.lesson;
-    const { firstTime } = completeNode(g, score, xp);
-    setReward({ xp, score, first: firstTime });
+    const base = isTest ? XP.test : XP.lesson;
+    const r = completeNode(g, score, base);
+    setReward({ xp: r.xp, score, first: r.firstTime, left: r.replaysLeft });
     setPhase('end');
   };
 
@@ -120,6 +120,11 @@ export default function LessonScreen() {
   const prompt = say ?? promptOf(ex);
 
   if (phase === 'end' && reward) {
+    const replayNote = reward.first
+      ? null
+      : reward.xp > 0
+        ? `Replay: reduced XP, and less each time. ${reward.left} paid ${reward.left === 1 ? 'replay' : 'replays'} left today.`
+        : `You've used today's ${REPLAYS_PER_DAY} paid replays, so no XP this time. Your best score is kept. Come back tomorrow!`;
     return (
       <View style={[s.screen, s.center, { paddingTop: top, paddingBottom: insets.bottom + 20 }]}>
         <Svg width={150} height={204} viewBox="0 0 100 136">
@@ -137,7 +142,7 @@ export default function LessonScreen() {
             <Text style={ui.h1}>{reward.score}%</Text>
           </View>
         </View>
-        {!reward.first ? <Text style={[ui.muted, s.centerText]}>Replay! You earned full XP again. Your best score is kept.</Text> : null}
+        {replayNote ? <Text style={[ui.muted, s.centerText]}>{replayNote}</Text> : null}
         {isTest ? <Text style={[ui.muted, s.centerText]}>The next unit is open.</Text> : null}
         <PressableScale onPress={() => leave('/learn')} containerStyle={{ alignSelf: 'stretch' }} style={[ui.button, ui.primary]}>
           <Text style={[ui.buttonText, { color: colors.ink }]}>CONTINUE</Text>

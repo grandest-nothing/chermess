@@ -9,6 +9,10 @@ export type LinkedAccount = { provider: Provider; id: string; email?: string; na
 export type GameResult = 'win' | 'loss' | 'draw';
 export type GameRecord = { at: string; botLevel: number; color: 'w' | 'b'; result: GameResult; moves: number };
 
+// Replaying a lesson pays a shrinking share of its XP, and only 3 replays a day pay at all.
+export const REPLAYS_PER_DAY = 3;
+export const REPLAY_FACTORS = [0.5, 0.3, 0.15];
+
 export type State = {
   version: 1;
   hydrated: boolean;
@@ -17,12 +21,14 @@ export type State = {
   xp: number;
   // XP earned since Monday, for the weekly scoreboard.
   week: { key: string; xp: number };
+  // XP won in player-versus-player games this month, for the monthly PvP scoreboard.
+  pvp: { month: string; xp: number };
   completed: number[];
   // Best score per node, 0-100.
   scores: Record<string, number>;
   streak: { count: number; lastDay: string | null };
   activeDays: string[];
-  daily: { day: string; lessons: number };
+  daily: { day: string; lessons: number; replays: number };
   goalTarget: number;
   solvedPuzzles: string[];
   bot: { form: number; run: number; wins: number; losses: number; draws: number; games: GameRecord[] };
@@ -33,6 +39,8 @@ const KEY = 'chermess.state.v1';
 
 export const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export const monthKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
 export const weekKey = (d = new Date()) => {
   const m = new Date(d);
@@ -54,11 +62,12 @@ function initial(): State {
     accounts: [],
     xp: 0,
     week: { key: weekKey(), xp: 0 },
+    pvp: { month: monthKey(), xp: 0 },
     completed: [],
     scores: {},
     streak: { count: 0, lastDay: null },
     activeDays: [],
-    daily: { day: dayKey(), lessons: 0 },
+    daily: { day: dayKey(), lessons: 0, replays: 0 },
     goalTarget: 3,
     solvedPuzzles: [],
     bot: { form: 0, run: 0, wins: 0, losses: 0, draws: 0, games: [] },
@@ -106,6 +115,8 @@ export async function hydrate() {
         streak: { ...base.streak, ...saved.streak },
         bot: { ...base.bot, ...saved.bot },
         week: { ...base.week, ...saved.week },
+        pvp: { ...base.pvp, ...saved.pvp },
+        daily: { ...base.daily, ...saved.daily },
         settings: { ...base.settings, ...saved.settings },
         hydrated: true,
       };
@@ -118,7 +129,8 @@ export async function hydrate() {
     state = { ...state, streak: { count: 0, lastDay: state.streak.lastDay } };
   }
   if (state.week.key !== weekKey()) state = { ...state, week: { key: weekKey(), xp: 0 } };
-  if (state.daily.day !== dayKey()) state = { ...state, daily: { day: dayKey(), lessons: 0 } };
+  if (state.pvp.month !== monthKey()) state = { ...state, pvp: { month: monthKey(), xp: 0 } };
+  if (state.daily.day !== dayKey()) state = { ...state, daily: { day: dayKey(), lessons: 0, replays: 0 } };
   emit();
 }
 
@@ -140,7 +152,7 @@ function touchDay(s: State): State {
       ? s.streak
       : { count: s.streak.lastDay === yesterdayKey() ? s.streak.count + 1 : 1, lastDay: today };
   const activeDays = s.activeDays.includes(today) ? s.activeDays : [...s.activeDays, today].slice(-60);
-  const daily = s.daily.day === today ? s.daily : { day: today, lessons: 0 };
+  const daily = s.daily.day === today ? s.daily : { day: today, lessons: 0, replays: 0 };
   return { ...s, streak, activeDays, daily };
 }
 
@@ -154,9 +166,27 @@ export function addXp(amount: number) {
   setState((s) => ({ ...s, ...gain(s, amount) }));
 }
 
-// Marks a lesson or test node as done. Every finish pays full XP, replays included; replays keep the best score.
-export function completeNode(node: number, score: number, xp: number): { firstTime: boolean } {
+// XP from player-versus-player games. It counts toward your total and the monthly PvP board, not the weekly board.
+export function addPvpXp(amount: number) {
+  setState((s) => {
+    const month = monthKey();
+    const pvp = s.pvp.month === month ? s.pvp : { month, xp: 0 };
+    return { ...s, xp: Math.max(0, s.xp + amount), pvp: { month, xp: Math.max(0, pvp.xp + amount) } };
+  });
+}
+
+export function replaysUsedToday(): number {
+  return state.daily.day === dayKey() ? (state.daily.replays ?? 0) : 0;
+}
+
+// Marks a lesson or test node as done. The first finish pays full XP. Replays pay a shrinking share
+// (50%, 30%, 15%) and only the first 3 replays each day pay; after that a replay gives no XP.
+// Replays always keep the best score.
+export function completeNode(node: number, score: number, xp: number): { firstTime: boolean; xp: number; replaysLeft: number } {
   const firstTime = !state.completed.includes(node);
+  const used = replaysUsedToday();
+  const paid = firstTime ? xp : used < REPLAYS_PER_DAY ? Math.round(xp * REPLAY_FACTORS[used]) : 0;
+  const usedAfter = !firstTime && paid > 0 ? used + 1 : used;
   setState((s) => {
     const t = touchDay(s);
     const key = String(node);
@@ -164,11 +194,11 @@ export function completeNode(node: number, score: number, xp: number): { firstTi
       ...t,
       completed: firstTime ? [...t.completed, node] : t.completed,
       scores: { ...t.scores, [key]: Math.max(t.scores[key] ?? 0, score) },
-      ...gain(t, xp),
-      daily: { ...t.daily, lessons: t.daily.lessons + 1 },
+      ...gain(t, paid),
+      daily: { ...t.daily, lessons: t.daily.lessons + (firstTime || paid > 0 ? 1 : 0), replays: usedAfter },
     };
   });
-  return { firstTime };
+  return { firstTime, xp: paid, replaysLeft: Math.max(0, REPLAYS_PER_DAY - usedAfter) };
 }
 
 export function solvePuzzle(id: string, xp: number): { firstTime: boolean } {
