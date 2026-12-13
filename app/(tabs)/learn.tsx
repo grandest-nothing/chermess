@@ -20,6 +20,7 @@ import { Reveal } from '@/components/ui/Reveal';
 import { TopGlass } from '@/components/ui/TopGlass';
 import { section1Units, sectionNames } from '@/content/sections';
 import { firstOpenNode, isDone, lessonsDone, nodeInfo, unitUnlocked, type NodeInfo } from '@/lib/progress';
+import { useTopInset } from '@/lib/useTopInset';
 import { colors } from '@/theme/colors';
 import { TAB_BAR_HEIGHT, TAB_FLOAT } from '@/theme/motion';
 import { ui } from '@/theme/ui';
@@ -170,9 +171,10 @@ const UNITS = Array.from({ length: 10 }, (_, i) => i);
 export default function Learn() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const topInset = useTopInset();
   const w = Math.min(width - 32, 520);
   const left = (width - w) / 2;
-  const stickY = insets.top + 60;
+  const stickY = topInset + 56;
   const scrollY = useSharedValue(0);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -210,7 +212,7 @@ export default function Learn() {
         </Animated.ScrollView>
       </Reveal>
 
-      <TopGlass height={stickY + 10} />
+      <TopGlass height={stickY + HEAD + 44} />
 
       <View pointerEvents="none" style={s.overlay}>
         {UNITS.map((u) => (
@@ -218,7 +220,7 @@ export default function Learn() {
         ))}
       </View>
 
-      <View pointerEvents="none" style={[s.title, { top: insets.top + 8 }]}>
+      <View pointerEvents="none" style={[s.title, { top: topInset }]}>
         <Text style={ui.eyebrow}>SECTION 1</Text>
         <Text style={ui.h2}>{sectionNames[0]}</Text>
       </View>
