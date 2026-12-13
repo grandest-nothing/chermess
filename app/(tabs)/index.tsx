@@ -34,7 +34,7 @@ export default function Home() {
   const [line] = useState(() => hermLine('welcome'));
   const unit = Math.floor(firstOpenNode() / 10);
 
-  // The logo sits in the free space between the squares and the pinned buttons, so nothing covers it.
+  // The helmet sits in the free space between the squares and the pinned buttons, so nothing covers it.
   const contentBottom = topInset + 8 + HEADER + topH + 16 + side;
   const footerTop = height - (TAB_BAR_HEIGHT + TAB_FLOAT + insets.bottom + 12 + FOOTER);
   const free = footerTop - contentBottom - MARGIN * 2;
@@ -46,7 +46,7 @@ export default function Home() {
         style={[s.backdrop, { top: contentBottom + MARGIN + (free - logoSize) / 2 }]}
       >
         <View style={{ opacity: 0.3 }}>
-          <Logo size={logoSize} />
+          <Logo size={logoSize} background={false} />
         </View>
       </View>
     ) : null;
