@@ -1,8 +1,21 @@
 import { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
-// Tones of one violet hue so the artwork stays monochrome on the deep purple background.
-// w is a small highlight tone used only for eye glints.
+// Tones of one violet hue for props and scenery, so the artwork stays monochrome on the deep purple background.
+// w is a small highlight tone.
 export const T = { d: '#1F1240', m: '#2B1A57', l: '#3A2573', x: '#4C3590', w: '#7A63C6' } as const;
+
+// Herm's own tones, from docs/HERM_STYLE.md. Same violet hue, a bit brighter so he stands out from the scenery.
+const H = {
+  o: '#2E2470',
+  sh: '#4B40A8',
+  body: '#3A2F8A',
+  base: '#6E62C9',
+  lt: '#9488E6',
+  bl: '#B4A8EE',
+  pale: '#CFC8F5',
+  eye: '#1E1A4A',
+  glint: '#F3F0FF',
+} as const;
 
 type XY = [number, number];
 export type At = { x?: number; y?: number; s?: number };
@@ -22,26 +35,32 @@ export type Face =
 
 const L = 43;
 const R = 67;
-const EY = 60;
+const EY = 58;
 
-const eye = (cx: number, r = 9, pr = 4.5) => (
+const eye = (cx: number, r = 9.5) => (
   <G>
-    <Circle cx={cx} cy={EY} r={r} fill={T.x} />
-    <Circle cx={cx + 1} cy={EY + 1} r={pr} fill={T.d} />
-    <Circle cx={cx + 2.5} cy={EY - 1.5} r={1.8} fill={T.w} />
+    <Circle cx={cx} cy={EY} r={r} fill={H.eye} />
+    <Circle cx={cx - 2.5} cy={EY - 3} r={r * 0.34} fill={H.glint} />
+    <Circle cx={cx + 3} cy={EY + 3} r={r * 0.17} fill={H.glint} />
   </G>
 );
 const arcUp = (cx: number) => (
-  <Path d={`M${cx - 8} ${EY + 3} Q${cx} ${EY - 7} ${cx + 8} ${EY + 3}`} stroke={T.x} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+  <Path d={`M${cx - 8} ${EY + 3} Q${cx} ${EY - 7} ${cx + 8} ${EY + 3}`} stroke={H.eye} strokeWidth={3.2} fill="none" strokeLinecap="round" />
 );
 const arcDown = (cx: number) => (
-  <Path d={`M${cx - 8} ${EY - 2} Q${cx} ${EY + 6} ${cx + 8} ${EY - 2}`} stroke={T.x} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+  <Path d={`M${cx - 8} ${EY - 2} Q${cx} ${EY + 6} ${cx + 8} ${EY - 2}`} stroke={H.eye} strokeWidth={3.2} fill="none" strokeLinecap="round" />
 );
 const brow = (x1: number, y1: number, x2: number, y2: number) => (
-  <Line x1={x1} y1={y1} x2={x2} y2={y2} stroke={T.x} strokeWidth={3.5} strokeLinecap="round" />
+  <Line x1={x1} y1={y1} x2={x2} y2={y2} stroke={H.eye} strokeWidth={3.2} strokeLinecap="round" />
+);
+const blush = (
+  <>
+    <Ellipse cx={35} cy={68} rx={5} ry={3} fill={H.bl} opacity={0.8} />
+    <Ellipse cx={75} cy={68} rx={5} ry={3} fill={H.bl} opacity={0.8} />
+  </>
 );
 const smile = (
-  <Path d="M45 76 Q55 86 65 76" stroke={T.x} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+  <Path d="M49 70 Q55 76 61 70" stroke={H.eye} strokeWidth={3} fill="none" strokeLinecap="round" />
 );
 
 function FaceMarks({ face }: { face: Face }) {
@@ -49,76 +68,81 @@ function FaceMarks({ face }: { face: Face }) {
     case 'excited':
       return (
         <>
-          {eye(L, 10, 5)}
-          {eye(R, 10, 5)}
-          <Path d="M44 74 Q55 96 66 74 Z" fill={T.x} />
+          {blush}
+          {eye(L, 10.5)}
+          {eye(R, 10.5)}
+          <Path d="M46 69 Q55 88 64 69 Z" fill={H.eye} />
+          <Ellipse cx={55} cy={77} rx={4.5} ry={2.5} fill={H.bl} />
         </>
       );
     case 'smug':
       return (
         <>
+          {blush}
           {eye(L)}
           {eye(R)}
-          <Rect x={L - 10} y={EY - 10} width={20} height={10} fill={T.d} />
-          <Rect x={R - 10} y={EY - 10} width={20} height={10} fill={T.d} />
-          {brow(33, 49, 48, 47)}
-          {brow(62, 47, 77, 49)}
-          <Path d="M46 79 Q57 82 66 72" stroke={T.x} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+          <Rect x={L - 11} y={EY - 11} width={22} height={11} fill={H.pale} />
+          <Rect x={R - 11} y={EY - 11} width={22} height={11} fill={H.pale} />
+          <Line x1={L - 10} y1={EY - 0.5} x2={L + 10} y2={EY - 0.5} stroke={H.eye} strokeWidth={3} strokeLinecap="round" />
+          <Line x1={R - 10} y1={EY - 0.5} x2={R + 10} y2={EY - 0.5} stroke={H.eye} strokeWidth={3} strokeLinecap="round" />
+          <Path d="M49 73 Q56 76 63 68" stroke={H.eye} strokeWidth={3} fill="none" strokeLinecap="round" />
         </>
       );
     case 'worried':
       return (
         <>
-          {eye(L, 9, 3.6)}
-          {eye(R, 9, 3.6)}
-          {brow(33, 52, 47, 45)}
-          {brow(77, 52, 63, 45)}
-          <Path d="M46 80 Q50 76 55 80 Q60 84 64 80" stroke={T.x} strokeWidth={3.5} fill="none" strokeLinecap="round" />
-          <Path d="M88 32 Q94 42 88 46 Q82 42 88 32 Z" fill={T.x} />
+          {eye(L, 9.5)}
+          {eye(R, 9.5)}
+          {brow(34, 49, 47, 44)}
+          {brow(76, 49, 63, 44)}
+          <Path d="M48 74 Q51.5 71 55 74 Q58.5 77 62 74" stroke={H.eye} strokeWidth={3} fill="none" strokeLinecap="round" />
+          <Path d="M90 34 Q96 44 90 48 Q84 44 90 34 Z" fill={H.lt} stroke={H.o} strokeWidth={1.5} />
         </>
       );
     case 'shout':
       return (
         <>
-          {eye(L, 8, 4)}
-          {eye(R, 8, 4)}
-          {brow(33, 46, 47, 52)}
-          {brow(77, 46, 63, 52)}
-          <Ellipse cx={55} cy={80} rx={9} ry={8} fill={T.x} />
-          <Ellipse cx={55} cy={83} rx={5} ry={4} fill={T.d} />
+          {eye(L, 8.5)}
+          {eye(R, 8.5)}
+          {brow(34, 44, 47, 50)}
+          {brow(76, 44, 63, 50)}
+          <Ellipse cx={55} cy={74} rx={7.5} ry={6.5} fill={H.eye} />
+          <Ellipse cx={55} cy={77} rx={4.5} ry={2.8} fill={H.bl} />
         </>
       );
     case 'sleepy':
       return (
         <>
+          {blush}
           {arcDown(L)}
           {arcDown(R)}
-          <Ellipse cx={55} cy={78} rx={3} ry={2.5} fill={T.x} />
+          <Ellipse cx={55} cy={73} rx={3} ry={2.6} fill={H.eye} />
         </>
       );
     case 'surprised':
       return (
         <>
-          {eye(L, 11, 3)}
-          {eye(R, 11, 3)}
-          {brow(34, 44, 47, 42)}
-          {brow(63, 42, 76, 44)}
-          <Ellipse cx={55} cy={81} rx={4} ry={6} fill={T.x} />
+          {eye(L, 11.5)}
+          {eye(R, 11.5)}
+          {brow(34, 41, 47, 40)}
+          {brow(76, 41, 63, 40)}
+          <Ellipse cx={55} cy={76} rx={3.5} ry={5} fill={H.eye} />
         </>
       );
     case 'determined':
       return (
         <>
-          {eye(L, 8.5, 4.5)}
-          {eye(R, 8.5, 4.5)}
-          {brow(33, 47, 47, 52)}
-          {brow(77, 47, 63, 52)}
-          <Path d="M47 79 H63" stroke={T.x} strokeWidth={3.5} strokeLinecap="round" />
+          {eye(L, 9)}
+          {eye(R, 9)}
+          {brow(33, 46, 48, 51)}
+          {brow(77, 46, 62, 51)}
+          <Path d="M50 74 H60" stroke={H.eye} strokeWidth={3} strokeLinecap="round" />
         </>
       );
     case 'wink':
       return (
         <>
+          {blush}
           {eye(L)}
           {arcUp(R)}
           {smile}
@@ -127,14 +151,16 @@ function FaceMarks({ face }: { face: Face }) {
     case 'proud':
       return (
         <>
+          {blush}
           {arcUp(L)}
           {arcUp(R)}
-          <Path d="M43 74 Q55 90 67 74" stroke={T.x} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+          <Path d="M46 68 Q55 82 64 68" stroke={H.eye} strokeWidth={3} fill="none" strokeLinecap="round" />
         </>
       );
     default:
       return (
         <>
+          {blush}
           {eye(L)}
           {eye(R)}
           {smile}
@@ -143,8 +169,18 @@ function FaceMarks({ face }: { face: Face }) {
   }
 }
 
-// Herm: a round helmet head with a face opening, side panel line, ear crest and flame plume,
-// on a small round body. Local size about 110 wide and 130 tall. r tilts him, flip mirrors him.
+const PETALS: [number, number, number][] = [
+  [33, 96, -28],
+  [41, 100, -14],
+  [50, 102, -4],
+  [60, 102, 4],
+  [69, 100, 14],
+  [77, 96, 28],
+];
+
+// Herm, drawn to docs/HERM_STYLE.md: glossy round helmet with a horse-head knight crest and a flowing plume,
+// pale face opening with big glinting eyes, petal collar, shoulder studs, stubby limbs with boots and a flame tail.
+// Local size about 110 wide and 130 tall. r tilts him, flip mirrors him.
 export function Herm({
   lh = [8, 106],
   rh = [102, 106],
@@ -156,21 +192,45 @@ export function Herm({
   const { x = 0, y = 0, s = 1 } = p;
   return (
     <G transform={`translate(${x} ${y}) scale(${s}) translate(55 65) rotate(${r}) scale(${flip ? -1 : 1} 1) translate(-55 -65)`}>
-      <Path d="M76 112 C90 112 98 102 96 90 C106 100 104 118 84 124 Z" fill={T.l} />
-      <Rect x={34} y={116} width={18} height={14} rx={7} fill={T.l} />
-      <Rect x={58} y={116} width={18} height={14} rx={7} fill={T.l} />
-      <Ellipse cx={55} cy={108} rx={25} ry={17} fill={T.m} />
-      <Line x1={34} y1={102} x2={lh[0]} y2={lh[1]} stroke={T.m} strokeWidth={9} strokeLinecap="round" />
-      <Line x1={76} y1={102} x2={rh[0]} y2={rh[1]} stroke={T.m} strokeWidth={9} strokeLinecap="round" />
-      <Circle cx={lh[0]} cy={lh[1]} r={7} fill={T.l} />
-      <Circle cx={rh[0]} cy={rh[1]} r={7} fill={T.l} />
-      <Path d="M40 24 C30 10 44 6 38 -8 C54 -2 62 10 56 22 C64 12 76 14 70 28 Z" fill={T.l} />
-      <Path d="M46 22 C42 14 48 10 46 2 C54 6 56 14 54 22 Z" fill={T.x} />
-      <Path d="M18 42 L6 20 L32 30 Z" fill={T.m} />
-      <Ellipse cx={55} cy={63} rx={41} ry={43} fill={T.m} />
-      <Ellipse cx={55} cy={58} rx={40} ry={42} fill={T.l} />
-      <Path d="M24 34 C16 52 16 70 22 86" stroke={T.m} strokeWidth={3} fill="none" strokeLinecap="round" />
-      <Path d="M26 56 C26 40 40 34 55 34 C70 34 84 40 84 56 C84 76 72 90 55 90 C38 90 26 76 26 56 Z" fill={T.d} stroke={T.m} strokeWidth={3} />
+      {/* flame tail */}
+      <Path d="M76 112 C90 112 98 100 95 88 C108 98 108 118 84 124 Z" fill={H.base} stroke={H.o} strokeWidth={2} strokeLinejoin="round" />
+      <Path d="M82 114 C90 112 94 106 93 98 C100 106 98 114 86 118 Z" fill={H.lt} />
+      {/* legs and boots */}
+      <Line x1={44} y1={110} x2={43} y2={121} stroke={H.body} strokeWidth={11} strokeLinecap="round" />
+      <Line x1={66} y1={110} x2={67} y2={121} stroke={H.body} strokeWidth={11} strokeLinecap="round" />
+      <Path d="M31 128 C31 119 37 116 44 116 C52 116 56 121 56 128 C56 131 54 131 52 131 H34 C32 131 31 130 31 128 Z" fill={H.lt} stroke={H.o} strokeWidth={2} strokeLinejoin="round" />
+      <Path d="M54 128 C54 121 58 116 66 116 C73 116 79 119 79 128 C79 130 78 131 76 131 H58 C56 131 54 131 54 128 Z" fill={H.lt} stroke={H.o} strokeWidth={2} strokeLinejoin="round" />
+      {/* torso */}
+      <Ellipse cx={55} cy={104} rx={22} ry={18} fill={H.body} stroke={H.o} strokeWidth={2} />
+      {/* arms */}
+      <Line x1={36} y1={101} x2={lh[0]} y2={lh[1]} stroke={H.o} strokeWidth={11} strokeLinecap="round" />
+      <Line x1={74} y1={101} x2={rh[0]} y2={rh[1]} stroke={H.o} strokeWidth={11} strokeLinecap="round" />
+      <Line x1={36} y1={101} x2={lh[0]} y2={lh[1]} stroke={H.body} strokeWidth={8} strokeLinecap="round" />
+      <Line x1={74} y1={101} x2={rh[0]} y2={rh[1]} stroke={H.body} strokeWidth={8} strokeLinecap="round" />
+      <Circle cx={lh[0]} cy={lh[1]} r={7} fill={H.lt} stroke={H.o} strokeWidth={2} />
+      <Circle cx={rh[0]} cy={rh[1]} r={7} fill={H.lt} stroke={H.o} strokeWidth={2} />
+      <Circle cx={36} cy={101} r={3.2} fill={H.lt} stroke={H.o} strokeWidth={1.2} />
+      <Circle cx={74} cy={101} r={3.2} fill={H.lt} stroke={H.o} strokeWidth={1.2} />
+      {/* petal collar */}
+      {PETALS.map(([cx, cy, a], i) => (
+        <Ellipse key={i} cx={cx} cy={cy} rx={8.5} ry={4.8} fill={H.bl} stroke={H.o} strokeWidth={1.5} transform={`rotate(${a} ${cx} ${cy})`} />
+      ))}
+      {/* flowing plume */}
+      <Path d="M48 18 C40 6 30 12 22 4 C14 -4 2 0 -6 -6 C6 -10 18 -12 26 -6 C34 0 42 -8 50 -4 C60 0 60 12 56 22 Z" fill={H.base} stroke={H.o} strokeWidth={2} strokeLinejoin="round" />
+      <Path d="M48 14 C42 8 36 10 30 5 C38 6 44 2 52 6 C54 9 53 12 52 15 Z" fill={H.lt} />
+      {/* knight crest */}
+      <Path d="M45 26 C45 15 47 9 51 6 L51 0 L56 4 C63 4 67 9 67 15 L61 15 C61 18 59 21 58 26 Z" fill={H.sh} stroke={H.o} strokeWidth={2} strokeLinejoin="round" />
+      <Circle cx={60} cy={9} r={1.4} fill={H.glint} />
+      {/* helmet */}
+      <Ellipse cx={58} cy={61} rx={41} ry={41} fill={H.sh} />
+      <Ellipse cx={54} cy={57} rx={41} ry={41} fill={H.base} stroke={H.o} strokeWidth={2.5} />
+      <Path d="M26 44 C28 31 38 22 50 19" stroke={H.lt} strokeWidth={5} fill="none" strokeLinecap="round" />
+      <Circle cx={60} cy={18} r={2.4} fill={H.glint} opacity={0.85} />
+      {/* face opening, rim and cheek guards */}
+      <Path d="M27 52 C27 38 40 33 55 33 C70 33 83 38 83 52 C83 72 71 84 55 84 C39 84 27 72 27 52 Z" fill={H.o} />
+      <Path d="M31 52 C31 41 42 37 55 37 C68 37 79 41 79 52 C79 69 68 80 55 80 C42 80 31 69 31 52 Z" fill={H.pale} />
+      <Path d="M26 50 C20 66 27 82 41 91 C35 80 31 70 32 58 Z" fill={H.sh} stroke={H.o} strokeWidth={1.5} strokeLinejoin="round" />
+      <Path d="M84 50 C90 66 83 82 69 91 C75 80 79 70 78 58 Z" fill={H.sh} stroke={H.o} strokeWidth={1.5} strokeLinejoin="round" />
       <FaceMarks face={face} />
     </G>
   );
