@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/brand/Logo';
 import { FlameIcon, GearIcon, PlayIcon } from '@/components/nav/icons';
+import { Avatar } from '@/components/ui/Avatar';
 import { Bar, Ring } from '@/components/ui/Meters';
 import { Page } from '@/components/ui/Page';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -21,6 +22,7 @@ const GAP = 12;
 const HEADER = 68;
 const FOOTER = 136;
 const MARGIN = 16;
+const AVATAR = 60;
 
 export default function Home() {
   const { width, height } = useWindowDimensions();
@@ -33,6 +35,7 @@ export default function Home() {
   const lvl = useLevel();
   const progress = useProgress();
   const name = useStore((st) => st.profile.name);
+  const avatar = useStore((st) => st.profile.avatar);
   const streak = useStore((st) => st.streak);
   const daily = useStore((st) => st.daily);
   const goalTarget = useStore((st) => st.goalTarget);
@@ -60,20 +63,26 @@ export default function Home() {
       </View>
     ) : null;
 
+  // Header grid: avatar on the left, and three rows beside it (name + gear, level + XP, bar).
+  // The three rows add up to the avatar height, so the bar sits on the avatar's bottom edge.
   const header = (
     <Reveal index={0} style={s.top}>
-      <Logo size={52} />
-      <View style={s.nameCol}>
-        <Text style={[ui.h1, s.name]} numberOfLines={1}>{name.toUpperCase()}</Text>
+      <Avatar index={avatar} size={AVATAR} />
+      <View style={s.col}>
+        <View style={s.nameRow}>
+          <Text style={[ui.h1, s.name]} numberOfLines={1}>{name.toUpperCase()}</Text>
+          <PressableScale onPress={() => router.push('/settings')} style={s.gear}>
+            <GearIcon size={24} color={colors.muted} />
+          </PressableScale>
+        </View>
         <View style={s.lvlRow}>
           <Text style={s.lvl}>{lvl.hermes ? 'HERMES' : `LEVEL ${lvl.level}`} {stage.name.toUpperCase()}</Text>
           <Text style={s.lvl}>{lvl.hermes ? `${lvl.xp} XP` : `${lvl.xpIntoLevel} / ${lvl.xpForNext} XP`}</Text>
         </View>
-        <Bar progress={lvl.hermes ? 1 : lvl.xpIntoLevel / lvl.xpForNext} height={6} />
+        <View style={s.bar}>
+          <Bar progress={lvl.hermes ? 1 : lvl.xpIntoLevel / lvl.xpForNext} height={6} />
+        </View>
       </View>
-      <PressableScale onPress={() => router.push('/settings')} style={s.gear}>
-        <GearIcon size={26} color={colors.muted} />
-      </PressableScale>
     </Reveal>
   );
   const footer = (
@@ -125,11 +134,14 @@ export default function Home() {
 
 const s = StyleSheet.create({
   backdrop: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  nameCol: { flex: 1, gap: 4 },
-  name: { fontSize: 26, lineHeight: 30, letterSpacing: 1 },
-  lvlRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  lvl: { color: colors.muted, fontSize: 11, letterSpacing: 0.6 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, height: AVATAR },
+  col: { flex: 1, height: AVATAR, justifyContent: 'space-between' },
+  nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 32 },
+  name: { flex: 1, fontSize: 26, lineHeight: 32, letterSpacing: 1 },
+  gear: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  lvlRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 14 },
+  lvl: { color: colors.muted, fontSize: 11, lineHeight: 14, letterSpacing: 0.6 },
+  bar: { height: 6, alignSelf: 'stretch' },
   stack: { width: '100%', gap: 16 },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   phrase: { justifyContent: 'center', borderRadius: 22, borderBottomWidth: 5, flexGrow: 0, flexShrink: 0 },
@@ -151,5 +163,4 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   buttons: { gap: 12 },
-  gear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

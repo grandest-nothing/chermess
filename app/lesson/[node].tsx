@@ -81,7 +81,7 @@ export default function LessonScreen() {
     const score = graded ? Math.round(((graded - missed.current.size) / graded) * 100) : 100;
     const xp = isTest ? XP.test : XP.lesson;
     const { firstTime } = completeNode(g, score, xp);
-    setReward({ xp: firstTime ? xp : 0, score, first: firstTime });
+    setReward({ xp, score, first: firstTime });
     setPhase('end');
   };
 
@@ -137,7 +137,7 @@ export default function LessonScreen() {
             <Text style={ui.h1}>{reward.score}%</Text>
           </View>
         </View>
-        {!reward.first ? <Text style={[ui.muted, s.centerText]}>Replays keep your best score. XP is only given the first time.</Text> : null}
+        {!reward.first ? <Text style={[ui.muted, s.centerText]}>Replay! You earned full XP again. Your best score is kept.</Text> : null}
         {isTest ? <Text style={[ui.muted, s.centerText]}>The next unit is open.</Text> : null}
         <PressableScale onPress={() => leave('/learn')} containerStyle={{ alignSelf: 'stretch' }} style={[ui.button, ui.primary]}>
           <Text style={[ui.buttonText, { color: colors.ink }]}>CONTINUE</Text>
