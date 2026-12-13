@@ -13,12 +13,25 @@ type Props = {
   // Pinned above the blur. Give topExtra the height of the header so content starts below it.
   header?: ReactNode;
   topExtra?: number;
+  // Pinned just above the tab bar. Give footerExtra the height of the footer so content can scroll clear of it.
+  footer?: ReactNode;
+  footerExtra?: number;
   tabs?: boolean;
 };
 
-export function Page({ children, scrollY, scrollRef, header, topExtra = 0, tabs = true }: Props) {
+export function Page({
+  children,
+  scrollY,
+  scrollRef,
+  header,
+  topExtra = 0,
+  footer,
+  footerExtra = 0,
+  tabs = true,
+}: Props) {
   const insets = useSafeAreaInsets();
   const topInset = useTopInset();
+  const bottomBase = (tabs ? TAB_BAR_HEIGHT + TAB_FLOAT : 0) + insets.bottom;
   const onScroll = useAnimatedScrollHandler((e) => {
     if (scrollY) scrollY.value = e.contentOffset.y;
   });
@@ -35,7 +48,7 @@ export function Page({ children, scrollY, scrollRef, header, topExtra = 0, tabs 
         decelerationRate="normal"
         contentContainerStyle={{
           paddingTop: topInset + 8 + topExtra,
-          paddingBottom: (tabs ? TAB_BAR_HEIGHT + TAB_FLOAT : 0) + insets.bottom + 40,
+          paddingBottom: bottomBase + 40 + footerExtra,
           paddingHorizontal: 16,
           alignItems: 'center',
         }}
@@ -50,11 +63,19 @@ export function Page({ children, scrollY, scrollRef, header, topExtra = 0, tabs 
           </View>
         </View>
       ) : null}
+      {footer ? (
+        <View pointerEvents="box-none" style={[styles.fixedBottom, { bottom: bottomBase + 12 }]}>
+          <View pointerEvents="box-none" style={styles.inner}>
+            {footer}
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fixed: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 9 },
+  fixedBottom: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 9 },
   inner: { width: '100%', maxWidth: 560, paddingHorizontal: 16 },
 });

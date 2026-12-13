@@ -26,21 +26,23 @@ export function Ring({ progress, size = 84, stroke = 10 }: { progress: number; s
   );
   const props = useAnimatedProps(() => ({ strokeDashoffset: c * (1 - p.value) }));
   return (
-    <Svg width={size} height={size}>
-      <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.bg} strokeWidth={stroke} fill="none" />
-      <AnimatedCircle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        stroke={colors.amber}
-        strokeWidth={stroke}
-        strokeLinecap="round"
-        strokeDasharray={c}
-        animatedProps={props}
-        fill="none"
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-      />
-    </Svg>
+    <View style={{ width: size, height: size, flexShrink: 0 }}>
+      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.bg} strokeWidth={stroke} fill="none" />
+        <AnimatedCircle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={colors.amber}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={c}
+          animatedProps={props}
+          fill="none"
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      </Svg>
+    </View>
   );
 }
 

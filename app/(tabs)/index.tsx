@@ -31,8 +31,18 @@ export default function Home() {
       </View>
     </Reveal>
   );
+  const footer = (
+    <Reveal index={3} style={s.buttons}>
+      <PressableScale style={[ui.button, ui.secondary]} onPress={() => router.navigate('/puzzles')}>
+        <Text style={ui.buttonText}>Daily puzzle</Text>
+      </PressableScale>
+      <PressableScale style={[ui.button, ui.primary]} onPress={() => router.push('/play')}>
+        <Text style={ui.buttonText}>Play a game</Text>
+      </PressableScale>
+    </Reveal>
+  );
   return (
-    <Page header={header} topExtra={68}>
+    <Page header={header} topExtra={68} footer={footer} footerExtra={132}>
       <Reveal index={1} style={s.row}>
         <View style={[ui.bubble, s.phrase]}>
           <Text style={ui.eyebrow}>HERM</Text>
@@ -47,7 +57,7 @@ export default function Home() {
 
       <Reveal index={2} style={s.row}>
         <View style={[ui.card, s.square, s.goal]}>
-          <Ring progress={demo.goalDone / demo.goalTotal} size={112} stroke={12} />
+          <Ring progress={demo.goalDone / demo.goalTotal} size={84} stroke={10} />
           <Text style={ui.h2}>Daily goal</Text>
           <Text style={[ui.muted, s.center]}>{demo.goalDone} of {demo.goalTotal} lessons</Text>
         </View>
@@ -60,15 +70,6 @@ export default function Home() {
           <View style={s.go}>
             <PlayIcon size={30} color="white" />
           </View>
-        </PressableScale>
-      </Reveal>
-
-      <Reveal index={3} style={s.buttons}>
-        <PressableScale style={[ui.button, ui.secondary]} onPress={() => router.navigate('/puzzles')}>
-          <Text style={ui.buttonText}>Daily puzzle</Text>
-        </PressableScale>
-        <PressableScale style={[ui.button, ui.primary]} onPress={() => router.push('/play')}>
-          <Text style={ui.buttonText}>Play a game</Text>
         </PressableScale>
       </Reveal>
     </Page>
@@ -89,7 +90,7 @@ const s = StyleSheet.create({
   streakLabel: { color: colors.muted, fontSize: 10, letterSpacing: 0.8 },
   square: { flex: 1, aspectRatio: 1 },
   squareBox: { flex: 1, aspectRatio: 1 },
-  goal: { alignItems: 'center', justifyContent: 'center', gap: 6 },
+  goal: { alignItems: 'center', justifyContent: 'center', gap: 4 },
   center: { textAlign: 'center' },
   cont: { justifyContent: 'space-between' },
   contUnit: { color: colors.parchment, fontSize: 26, lineHeight: 30 },

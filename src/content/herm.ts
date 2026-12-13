@@ -28,27 +28,33 @@ export function hermStageForLevel(level: number | null): HermStage {
   return current;
 }
 
+// Herm talks loose: contractions, no greetings.
 const lines = {
   welcome: [
-    'Hi, I am Herm! Small pawn, big plans. Ready to learn some chess?',
-    'You showed up! I was about to start talking to the rooks.',
+    "Look who's back! I was about to start talking to the rooks.",
+    "Pawns don't promote themselves. Let's go get that back rank.",
+    "I've been practicing my knight jumps. Wanna see?",
+    "I saved you a good square. Come on, let's play.",
+    "Small pawn, big plans. You in?",
   ],
   correct: [
     'Nice move! I felt that in my tiny pawn heart.',
-    'Correct! Somewhere a bishop is jealous.',
+    "That's it! Somewhere a bishop's jealous.",
+    "Clean. I'm taking notes.",
   ],
   wrong: [
-    'Oof. Not quite. Even knights take the long way sometimes.',
-    'Close! Try again, I believe in you.',
+    "Oof, not quite. Even knights take the long way sometimes.",
+    "Close! Go again, I've got your back.",
+    "Nope, but that's how we learn. Try it again.",
   ],
   streak: [
-    'Day after day, square by square. That is how promotions happen.',
+    "Day after day, square by square. That's how promotions happen.",
   ],
   levelUp: [
-    'I feel different... am I glowing? I am glowing!',
+    "Wait, am I glowing? I'm glowing!",
   ],
   hermes: [
-    'Level 75! I got the badge! Promotion achieved, and I did not even cry. Much.',
+    "Level 75! I got the badge! Promotion achieved, and I didn't even cry. Much.",
   ],
 } as const;
 
