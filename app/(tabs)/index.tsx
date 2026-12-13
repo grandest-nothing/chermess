@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
-import { HermBackdrop } from '@/components/art/HermBackdrop';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/brand/Logo';
 import { FlameIcon, PlayIcon } from '@/components/nav/icons';
 import { Bar, Ring } from '@/components/ui/Meters';
@@ -12,13 +12,20 @@ import { demo } from '@/content/demo';
 import { hermLine, hermStageForLevel } from '@/content/herm';
 import { section1Units } from '@/content/sections';
 import { firstOpenNode } from '@/lib/progress';
+import { useTopInset } from '@/lib/useTopInset';
 import { colors } from '@/theme/colors';
+import { TAB_BAR_HEIGHT, TAB_FLOAT } from '@/theme/motion';
 import { ui } from '@/theme/ui';
 
 const GAP = 12;
+const HEADER = 68;
+const FOOTER = 136;
+const MARGIN = 16;
 
 export default function Home() {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const topInset = useTopInset();
+  const insets = useSafeAreaInsets();
   const [w, setW] = useState(Math.min(width, 560) - 32);
   // Both rows use the same two pixel-exact columns, so the split line is identical.
   const side = Math.floor((w - GAP) / 2);
@@ -26,6 +33,24 @@ export default function Home() {
   const stage = hermStageForLevel(demo.level);
   const [line] = useState(() => hermLine('welcome'));
   const unit = Math.floor(firstOpenNode() / 10);
+
+  // The logo sits in the free space between the squares and the pinned buttons, so nothing covers it.
+  const contentBottom = topInset + 8 + HEADER + topH + 16 + side;
+  const footerTop = height - (TAB_BAR_HEIGHT + TAB_FLOAT + insets.bottom + 12 + FOOTER);
+  const free = footerTop - contentBottom - MARGIN * 2;
+  const logoSize = Math.min(180, Math.floor(free));
+  const backdrop =
+    logoSize >= 72 ? (
+      <View
+        pointerEvents="none"
+        style={[s.backdrop, { top: contentBottom + MARGIN + (free - logoSize) / 2 }]}
+      >
+        <View style={{ opacity: 0.3 }}>
+          <Logo size={logoSize} />
+        </View>
+      </View>
+    ) : null;
+
   const header = (
     <Reveal index={0} style={s.top}>
       <Logo size={52} />
@@ -50,13 +75,7 @@ export default function Home() {
     </Reveal>
   );
   return (
-    <Page
-      header={header}
-      topExtra={68}
-      footer={footer}
-      footerExtra={132}
-      backdrop={<HermBackdrop bottom={150} opacity={0.5} />}
-    >
+    <Page header={header} topExtra={HEADER} footer={footer} footerExtra={132} backdrop={backdrop}>
       <View style={s.stack} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
         <Reveal index={1} style={s.row}>
           <View style={[ui.bubble, s.phrase, { width: side, height: topH }]}>
@@ -93,6 +112,7 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
+  backdrop: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   nameCol: { flex: 1, gap: 4 },
   name: { fontSize: 26, lineHeight: 30, letterSpacing: 1 },
